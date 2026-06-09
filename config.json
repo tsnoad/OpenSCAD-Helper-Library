@@ -1,9 +1,0 @@
-{
-  "openscad_path": "/Applications/OpenSCAD 2.app/Contents/MacOS/OpenSCAD",
-  // "openscad_path": "/Applications/OpenSCAD 2.app/Contents/MacOS/OpenSCAD",
-  "target_scad_files": [
-    "some file.scad"
-    "some other file.scad"
-  ],
-  "render_fn": 144
-}

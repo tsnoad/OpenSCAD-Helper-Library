@@ -67,6 +67,13 @@ include <OpenSCAD-Helper-Library/common_params_and_modules.scad>;
 ### Example: [Cylinders](https://github.com/tsnoad/OpenSCAD-Helper-Library/blob/master/examples/cylinders.scad)
 ![Example of cylinders](https://github.com/tsnoad/OpenSCAD-Helper-Library/raw/refs/heads/master/examples/example_cylinders.png)
 
+Features:
+* Simple cylinder with beveled edges
+* Through hole with bevelled edges
+* Blind hole with bevelled edges (downwards and upwards)
+* Through hole with clearance
+* Cylindrical stud with beveled and filleted edges
+
 ### Example: [Cylinders with flat tops (for 3d printing)](https://github.com/tsnoad/OpenSCAD-Helper-Library/blob/master/examples/cylinders_for_overhangs.scad)
 ![Example of cylinders with overhangs](https://github.com/tsnoad/OpenSCAD-Helper-Library/raw/refs/heads/master/examples/example_cylinders_for_overhangs.png)
 
@@ -81,12 +88,12 @@ ln -s OpenSCAD-Helper-Library/makefile makefile # Create symlink to the makefile
 git add makefile # Add the symlinked makefile to your repo
 ```
 
-Next, run `make config` which will tell make where OpenSCAD is installed on your computer, and what target scad file it should try to render. These are stored in a file called `.makeconfig`
+Next, create and customise a make config file from the template. This config file tells the make script where the OpenSCAD executable is on your computer, what files it should process, and what output resolution to render at
 
 ```bash
-make config
-echo '.makeconfig' >> .gitignore # Tell git to ignore the config file
-git commit -m 'set up make file and config' # Save the changes to your repo
+cp config_template.json config.json
+nano config.json
+git commit -m 'set up make config file' # Save the changes to your repo
 ```
 
 Make will look for a special string in the target scad file, and will render an STL based on this

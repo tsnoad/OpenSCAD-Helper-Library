@@ -1,0 +1,19 @@
+{
+  "_comment": [
+    "Instructions:",
+    "Replace the openscad_path value with the path of the openscad executable on your computer",
+    "Some common executable paths are",
+    "/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD",
+    "/Applications/OpenSCAD 2.app/Contents/MacOS/OpenSCAD",
+    "/usr/bin/openscad",
+    "/usr/local/bin/openscad",
+    "C:/Program Files/OpenSCAD/openscad.exe",
+    "C:/Program Files (x86)/OpenSCAD/openscad.exe"
+  ],
+  "openscad_path": "/Applications/OpenSCAD 2.app/Contents/MacOS/OpenSCAD",
+  "target_scad_files": [
+    "some file.scad",
+    "some other file.scad"
+  ],
+  "render_fn": 144
+}

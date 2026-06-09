@@ -20,13 +20,13 @@ $vpd = 250;
 cylinders_oh();
 
 module cylinders_oh() rotate([90,0,0]) {
-	//cylinder with flat walls
+	// Cylinder with flat walls
 	cylinder_oh_bev(5,10,bev_m,bev_m);
 
-	//flat spots are rotated
+	// Flat spots are rotated
 	translate([20,0,0]) cylinder_oh_bev(5,10,bev_m,bev_m,[[0,0,0]],90);
 
-	//flat spots are only on one side
+	// Flat spots on one side only
 	translate([40,0,0]) cylinder_oh_bev(5,10,bev_m,bev_m,[[0,0,0]],0,true);
 
 	difference() {
