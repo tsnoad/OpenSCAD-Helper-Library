@@ -1,0 +1,8 @@
+{
+  "openscad_path": "/Applications/OpenSCAD 2.app/Contents/MacOS/OpenSCAD",
+  "target_scad_files": [
+    "cylinders.scad",
+    "cylinders_for_overhangs.scad"
+  ],
+  "render_fn": 144
+}
