@@ -32,8 +32,8 @@ def find_targets(scad_files):
     stl_targets = []
     png_targets = []
     
-    stl_pattern = re.compile(r'/\*\s*make\s+\'([a-zA-Z0-9_-]+)\'\s*\*/')
-    png_pattern = re.compile(r'/\*\s*make\s+image\s+\'([a-zA-Z0-9_-]+)\'\s*\*/')
+    stl_pattern = re.compile(r'\*/\*\s*make\s+\'([a-zA-Z0-9_-]+)\'\s*\*/')
+    png_pattern = re.compile(r'\*/\*\s*make\s+image\s+\'([a-zA-Z0-9_-]+)\'\s*\*/')
     
     for scad_file in scad_files:
         path = Path(scad_file)
@@ -56,7 +56,7 @@ def find_targets(scad_files):
 
 def find_source_file(target_name, scad_files):
     """Find which .scad file contains the marker for this target"""
-    pattern = re.compile(rf'/\*\s*make(\s+image)?\s+\'{re.escape(target_name)}\'\s*\*/')
+    pattern = re.compile(rf'\*/\*\s*make(\s+image)?\s+\'{re.escape(target_name)}\'\s*\*/')
     
     for scad_file in scad_files:
         path = Path(scad_file)
@@ -77,12 +77,12 @@ def generate_intermediate_scad(target_name, source_file, render_fn):
     
     # Replace the make marker with !
     content = re.sub(
-        rf'/\*\s*make\s+\'{re.escape(target_name)}\'\s*\*/\s*',
+        rf'\*/\*\s*make\s+\'{re.escape(target_name)}\'\s*\*/\s*',
         '!',
         content
     )
     content = re.sub(
-        rf'/\*\s*make\s+image\s+\'{re.escape(target_name)}\'\s*\*/\s*',
+        rf'\*/\*\s*make\s+image\s+\'{re.escape(target_name)}\'\s*\*/\s*',
         '!',
         content
     )
