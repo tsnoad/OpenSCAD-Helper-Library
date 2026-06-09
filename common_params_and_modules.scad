@@ -194,6 +194,16 @@ gravity_bottom      = ident_xyz(  0, -1, 0);
 gravity_bottomright = ident_xyz(  1, -1, 0);
 gravity_right       = ident_xyz(  1,  0, 0);
 
+attach_center      = ident_xyz(  0,  0, 0);
+attach_topright    = ident_xyz(  1,  1, 0);
+attach_top         = ident_xyz(  0,  1, 0);
+attach_topleft     = ident_xyz( -1,  1, 0);
+attach_left        = ident_xyz( -1,  0, 0);
+attach_bottomleft  = ident_xyz( -1, -1, 0);
+attach_bottom      = ident_xyz(  0, -1, 0);
+attach_bottomright = ident_xyz(  1, -1, 0);
+attach_right       = ident_xyz(  1,  0, 0);
+
 /* Rectangle functions */
 // Functions that can be used to generate an array of 4 vectors in the shape of a rectangle
 
@@ -488,6 +498,49 @@ module counterbore_bev_co_blind_upwards(rad1,rad2,hgt1,hgt2,bev_btm=0,bev_top=0,
     counterbore_bev_co(rad1,rad2,hgt1,hgt2,bev_btm,bev_top,clr);
 }
 
+angle_attach_center = [-1,1]/2;
+angle_attach_dex = [0,1];
+angle_attach_sin = [-1,0];
+
+module circle_arc(rad,angle=45,angle_attach=angle_attach_center) {
+    polygon(concat(
+        [
+            [0,0],
+            [sin(angle*angle_attach[0]),cos(angle*angle_attach[0])],
+        ]*rad,
+        [
+            for(ia=[angle*angle_attach[0]:30:angle*angle_attach[1]]) [sin(ia),cos(ia)]*2
+        ]*rad,
+        [
+            [sin(angle*angle_attach[1]),cos(angle*angle_attach[1])],
+        ]*rad,
+    ));
+}
+
+module circle_arc_intersect(rad,angle=45,angle_attach=angle_attach_center) {
+    intersection() {
+        circle_arc(rad,angle,angle_attach);
+        children();
+    }
+}
+
+module cylinder_arc_intersect(rad,z_btm,z_top,angle=45,angle_attach=angle_attach_center) {
+    intersection() {
+        translate([0,0,z_btm]) linear_extrude(height=z_top-z_btm) polygon(concat(
+            [
+                [0,0],
+                [sin(angle*angle_attach[0]),cos(angle*angle_attach[0])],
+            ]*rad,
+            [
+                for(ia=[angle*angle_attach[0]:30:angle*angle_attach[1]]) [sin(ia),cos(ia)]*2
+            ]*rad,
+            [
+                [sin(angle*angle_attach[1]),cos(angle*angle_attach[1])],
+            ]*rad,
+        ));
+        children();
+    }
+}
 
 /*
  * Round step: create a 2d shape of step with rounded corners
