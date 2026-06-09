@@ -125,6 +125,18 @@ function segment_angle_wid_to_radius(arc_angle_half,seg_wid) = seg_wid / (1 - co
 // The inverse of segment_wid_to_radius - If we know the radius, but want to find the segment width
 function segment_radius_to_wid(chord_len_half,radius) = [for(pm=[-1,1]) (2*radius + pm*sqrt(4*pow(radius,2)-4*pow(chord_len_half,2)))/2];
 
+/* Helper functions for duplicating objects symmetrically */
+// Reflect: create mirror images along each axis
+module reflect_x() for(ixm=[0,1]) mirror([ixm,0,0]) children();
+module reflect_y() for(iym=[0,1]) mirror([0,iym,0]) children();
+module reflect_z() for(izm=[0,1]) mirror([0,0,izm]) children();
+
+// Radial by number: duplicate the child object n times, equally spaced and rotated around the origin
+module duplicate_radial_by_n(n=2) let(angle=360/n) for(i=[0:n-1]) rotate([0,0,i*angle]) children();
+// Radial by angle: duplicate the child object around the origin with spacing based on the input variable in degrees
+// note: angle argument must be even factor of 360, eg 90,120,45,5
+module duplicate_radial_by_angle(angle=180) let(n=360/angle) assert(round(n)==n) duplicate_radial_by_n(n) children();
+
 
 /* Regular polygon arrays */
 // These functions can be used to create an array of X-Y vectors in the shape of an n-sided polygon
@@ -680,7 +692,6 @@ module trigrid_trans(trigrid_r=1,trigrid_hh=10,extent=100,trigrid_co_h=10) {
             }
         }
     }
-
 }
 
 module trigrid_co_through(trigrid_r=1,trigrid_hh=10,extent=100,trigrid_co_h=10,bev_btm=0,bev_top=0) {
@@ -708,11 +719,30 @@ module trigrid_co_blind_downwards(trigrid_r=1,trigrid_hh=10,extent=100,trigrid_c
     }
 }
 
-module hexgrid_co_through(hexgrid_r=1,hexgrid_flat_r=10,extent=100,hexgrid_co_h=10,bev_btm=0,bev_top=0) {
-    hexgrid_point_r = hexgrid_flat_r*cos(180/6);
+
+function hexgrid_point_r(hexgrid_r=1,hexgrid_flat_r=10) = hexgrid_flat_r*cos(180/6);
+function hexgrid_hex_points(hexgrid_r=1,hexgrid_flat_r=10) = points_reg_polygon_flat(6)*(hexgrid_flat_r-hexgrid_r-w6/2);
+
+module hexgrid_trans(hexgrid_r=1,hexgrid_flat_r=10,extent=100) {
+    hexgrid_point_r = hexgrid_point_r(hexgrid_r,hexgrid_flat_r);
     hexgrid_ext = round(extent*1.5/(2*hexgrid_flat_r));
 
     for(ix=[-hexgrid_ext:hexgrid_ext]) for(iy=[-hexgrid_ext:hexgrid_ext]) translate([ix*2*hexgrid_flat_r + (iy % 2 == 0 ? 0 : hexgrid_flat_r),iy*2*hexgrid_point_r,0]) {
-        cylinder_bev_co_through(hexgrid_r,hexgrid_co_h,bev_btm,bev_top,0,points_reg_polygon_flat(6)*(hexgrid_flat_r-hexgrid_r-w6/2));
+        children();
     }
+}
+
+module hexgrid_co_through(hexgrid_r=1,hexgrid_flat_r=10,extent=100,hexgrid_co_h=10,bev_btm=0,bev_top=0) {
+    // hexgrid_point_r = hexgrid_flat_r*cos(180/6);
+    // hexgrid_ext = round(extent*1.5/(2*hexgrid_flat_r));
+
+    // for(ix=[-hexgrid_ext:hexgrid_ext]) for(iy=[-hexgrid_ext:hexgrid_ext]) translate([ix*2*hexgrid_flat_r + (iy % 2 == 0 ? 0 : hexgrid_flat_r),iy*2*hexgrid_point_r,0]) {
+    //     cylinder_bev_co_through(hexgrid_r,hexgrid_co_h,bev_btm,bev_top,0,points_reg_polygon_flat(6)*(hexgrid_flat_r-hexgrid_r-w6/2));
+    // }
+
+    hexgrid_trans(hexgrid_r,hexgrid_flat_r,extent) cylinder_bev_co_through(hexgrid_r,hexgrid_co_h,bev_btm,bev_top,0,hexgrid_hex_points(hexgrid_r,hexgrid_flat_r));
+}
+
+module hexgrid_co_blind_downwards(hexgrid_r=1,hexgrid_flat_r=10,extent=100,hexgrid_co_h=10,bev_btm=0,bev_top=0) {
+    hexgrid_trans(hexgrid_r,hexgrid_flat_r,extent) cylinder_bev_co_blind_downwards(hexgrid_r,hexgrid_co_h,bev_btm,bev_top,0,hexgrid_hex_points(hexgrid_r,hexgrid_flat_r));
 }
