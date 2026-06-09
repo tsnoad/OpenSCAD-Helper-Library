@@ -91,7 +91,7 @@ git add makefile # Add the symlinked makefile to your repo
 Next, create and customise a make config file from the template. This config file tells the make script where the OpenSCAD executable is on your computer, what files it should process, and what output resolution to render at
 
 ```bash
-cp config_template.json config.json
+cp OpenSCAD-Helper-Library/config_template.json config.json
 nano config.json
 git commit -m 'set up make config file' # Save the changes to your repo
 ```
