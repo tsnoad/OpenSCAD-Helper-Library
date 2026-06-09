@@ -14,10 +14,7 @@ $vpt = [100,40,0]/2;
 $vpr = [60,0,45];
 $vpd = 250;
 
-*/* make 'example_cylinders' */ union() {
-	cylinders();
-	translate([0,40,0]) cylinders_cross_section();
-}
+*/* make 'example_cylinders' */ cylinders();
 */* make image 'example_cylinders' */ union() {
 	cylinders();
 	translate([0,40,0]) cylinders_cross_section();

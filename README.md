@@ -84,8 +84,8 @@ This library also includes a makefile that can be used to render STLs from the c
 Assuming you have installed the library as a git submodule, you then need to set it up as follows:
 
 ```bash
-ln -s OpenSCAD-Helper-Library/makefile makefile # Create symlink to the makefile
-git add makefile # Add the symlinked makefile to your repo
+ln -s OpenSCAD-Helper-Library/makefile makefile && ln -s OpenSCAD-Helper-Library/build.py build.py # Create symlink to the makefile
+git add makefile build.py # Add the symlinked makefile to your repo
 ```
 
 Next, create and customise a make config file from the template. This config file tells the make script where the OpenSCAD executable is on your computer, what files it should process, and what output resolution to render at

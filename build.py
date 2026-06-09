@@ -15,8 +15,12 @@ def load_config():
         print("Error: config.json not found", file=sys.stderr)
         sys.exit(1)
     
-    with open(config_file) as f:
-        config = json.load(f)
+    try:
+        with open(config_file) as f:
+            config = json.load(f)
+    except json.JSONDecodeError as e:
+        print(f"Error parsing config.json: {e}", file=sys.stderr)
+        sys.exit(1)
     
     required = ["openscad_path", "target_scad_files", "render_fn"]
     for key in required:
@@ -32,8 +36,8 @@ def find_targets(scad_files):
     stl_targets = []
     png_targets = []
     
-    stl_pattern = re.compile(r'\*/\*\s*make\s+\'([a-zA-Z0-9_-]+)\'\s*\*/')
-    png_pattern = re.compile(r'\*/\*\s*make\s+image\s+\'([a-zA-Z0-9_-]+)\'\s*\*/')
+    stl_pattern = re.compile(r'^\*\/\* make \'([a-zA-Z0-9_-]+)\' \*\/', re.MULTILINE)
+    png_pattern = re.compile(r'^\*\/\* make image \'([a-zA-Z0-9_-]+)\' \*\/', re.MULTILINE)
     
     for scad_file in scad_files:
         path = Path(scad_file)
@@ -54,9 +58,12 @@ def find_targets(scad_files):
     return stl_targets, png_targets
 
 
-def find_source_file(target_name, scad_files):
+def find_source_file(target_name, is_png, scad_files):
     """Find which .scad file contains the marker for this target"""
-    pattern = re.compile(rf'\*/\*\s*make(\s+image)?\s+\'{re.escape(target_name)}\'\s*\*/')
+    if is_png:
+        pattern = re.compile(rf'^\*\/\* make image \'{re.escape(target_name)}\' \*\/', re.MULTILINE)
+    else:
+        pattern = re.compile(rf'^\*\/\* make \'{re.escape(target_name)}\' \*\/', re.MULTILINE)
     
     for scad_file in scad_files:
         path = Path(scad_file)
@@ -68,24 +75,28 @@ def find_source_file(target_name, scad_files):
     return None
 
 
-def generate_intermediate_scad(target_name, source_file, render_fn):
+def generate_intermediate_scad(target_name, source_file, render_fn, is_png):
     """Generate intermediate .scad file with modifications"""
     source_path = Path(source_file)
     output_path = Path(f"{target_name}.scad")
     
     content = source_path.read_text()
     
-    # Replace the make marker with !
-    content = re.sub(
-        rf'\*/\*\s*make\s+\'{re.escape(target_name)}\'\s*\*/\s*',
-        '!',
-        content
-    )
-    content = re.sub(
-        rf'\*/\*\s*make\s+image\s+\'{re.escape(target_name)}\'\s*\*/\s*',
-        '!',
-        content
-    )
+    # Replace only the relevant make marker with !
+    if is_png:
+        content = re.sub(
+            rf'^\*\/\* make image \'{re.escape(target_name)}\' \*\/\s*',
+            '!',
+            content,
+            flags=re.MULTILINE
+        )
+    else:
+        content = re.sub(
+            rf'^\*\/\* make \'{re.escape(target_name)}\' \*\/\s*',
+            '!',
+            content,
+            flags=re.MULTILINE
+        )
     
     # Replace $fn value
     content = re.sub(r'^\$fn\s*=\s*[0-9]+\s*;', f'$fn = {render_fn};', content, flags=re.MULTILINE)
@@ -130,9 +141,10 @@ def build_target(target, scad_files, openscad_path, render_fn):
     """Build a single target (STL or PNG)"""
     target_path = Path(target)
     target_name = target_path.stem
+    is_png = target.endswith('.png')
     
     # Check if target already exists and is up to date
-    source_file = find_source_file(target_name, scad_files)
+    source_file = find_source_file(target_name, is_png, scad_files)
     if not source_file:
         print(f"Error: No source file found for target {target}", file=sys.stderr)
         return False
@@ -153,7 +165,7 @@ def build_target(target, scad_files, openscad_path, render_fn):
         return True
     
     # Generate intermediate .scad file
-    scad_path = generate_intermediate_scad(target_name, source_file, render_fn)
+    scad_path = generate_intermediate_scad(target_name, source_file, render_fn, is_png)
     
     # Render based on extension
     try:
