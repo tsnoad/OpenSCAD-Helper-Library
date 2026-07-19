@@ -53,9 +53,19 @@ function list_sum(v, i = 0, r = 0) = i < len(v) ? list_sum(v, i + 1, r + v[i]) :
 //eg: list_partial([1,2,3,4],2,len([1,2,3,4]))==[3,4]
 function list_partial(list,start,end) = [for (i = [start:end]) list[i]];
 
+// Add something to a list/array/vector
+// can be used to add a number to a list/vector
+// eg: list_add([1,2,3],2) == [3,4,5]
+// can also be used to add a vector to an array
+// eg: list_add([[1,2,3],[4,5,6]],[10,-10,0]) == [[11,-8,3],[14,-5,6]]
+function list_add(list,to_add) = list+[for(i=[0:len(list)-1]) [1]]*[to_add];
+
+// assert(list_add([1,2,3],2) == [3,4,5]);
+// assert(list_add([[1,2,3],[4,5,6]],[10,-10,0]) == [[11,-8,3],[14,-5,6]]);
+
 //create an array/vector of ones
 //eg: ones_array(3) = [1,1,1]
-function ones_array(n) = [for(col=[0:n-1])col];
+function ones_array(n) = [for(col=[0:n-1]) col];
 
 //create an identity matrix of size n
 function identity_matrix(n) = [for(row=[0:n-1])[for(col=[0:n-1])(row==col?1:0)]];
@@ -631,6 +641,36 @@ module round_step_3d(step_h0,step_h1,step_l_in,round_r0,round_r1,hgt,bev_btm=0,b
         translate([step_h0+round_r0,0,0]) cylinder_bev_co_through(round_r0,hgt,bev_btm,bev_top);
     }
     translate([step_h1-round_r1,step_l,0]) cylinder_bev(round_r1,hgt,bev_btm,bev_top,[[0,0,0],-[sin(theta),cos(theta),0]*t1_hyp,-[sin(theta),0,0]*t1_hyp]);
+}
+
+module round_step_3d_rad(step_h0,step_h1,step_l_in,round_r0,round_r1,hgt,bev_btm=0,bev_top=0) {
+    step_l = round_step_len(step_h0,step_h1,step_l_in,round_r0,round_r1);
+
+    t1_hyp = sqrt(pow(step_h1-step_h0-round_r0-round_r1,2)+pow(step_l,2));
+    
+    if(t1_hyp < (round_r0+round_r1)) {
+        echo(str("Error: step length is too short"));
+        echo(str("Minimum step length is ", sqrt(pow(round_r0+round_r1,2)-pow(step_h1-step_h0-round_r0-round_r1,2))));
+    }
+    
+    t1_theta = atan2(step_l,(step_h1-step_h0-round_r0-round_r1));
+    
+    t2_theta = acos((round_r0+round_r1)/t1_hyp);
+    
+    theta = 180 - (t1_theta + t2_theta);
+    
+    difference() {
+        linear_extrude(height=hgt) polygon([
+            [0,0],
+            [step_h0+round_r0,0],
+        
+            [step_h0+round_r0-2*round_r0*cos(theta),2*round_r0*sin(theta)],
+            
+            [0,2*round_r0*sin(theta)],
+        ]);
+        translate([step_h0+round_r0,0,0]) cylinder_bev_rad_co_through(round_r0,hgt,bev_btm,bev_top);
+    }
+    translate([step_h1-round_r1,step_l,0]) cylinder_bev_rad(round_r1,hgt,bev_btm,bev_top,[[0,0,0],-[sin(theta),cos(theta),0]*t1_hyp,-[sin(theta),0,0]*t1_hyp]);
 }
 
 module round_step_3d_co_through(step_h0,step_h1,step_l_in,round_r0,round_r1,hgt,bev_btm=0,bev_top=0) {
