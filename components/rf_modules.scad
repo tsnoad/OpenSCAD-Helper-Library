@@ -1,0 +1,91 @@
+cc1101_pcb_dim = [15,28.2,1.6];
+cc1101_pcb_crn_r = 0;
+cc1101_screw_trans = vec_to_array(cc1101_pcb_dim/2*ident_xyz(0,-1,0)+[0,20,0],2)+list_x_to_vec([-1,1]*9.5/2);
+cc1101_pin_loc = vec_to_array([0,-cc1101_pcb_dim.y/2,0]+[0,1.75+2.54/2,0],2*4)+pin_array(4,2);
+
+cc1101_top_component_trans = [
+    xyz_to_trans(cc1101_pcb_dim/2)-outset_xxyy_to_trans(3.5,3.5,cc1101_pcb_dim.y-4,0),
+    xyz_to_trans(cc1101_pcb_dim/2)-outset_xxyy_to_trans(3.5,3.5,23.1,0),
+    xyz_to_trans(cc1101_pcb_dim/2)-outset_xxyy_to_trans(3.5,3.5,23.1-15,0),
+    xyz_to_trans(cc1101_pcb_dim/2)-outset_xxyy_to_trans(1.1,0.8,6,11.9),
+];
+cc1101_top_component_z = [
+    3.6,
+    1,
+    0.4,
+    1,
+];
+
+module cc1101_placeholder() {
+    component_placeholder(cc1101_pcb_dim,cc1101_pcb_crn_r,cc1101_screw_trans,cc1101_pin_loc,cc1101_top_component_trans,cc1101_top_component_z,true);
+}
+
+
+nrf24l01_pcb_dim = [15.3,40.8,1.2];
+nrf24l01_pcb_crn_r = 0;
+nrf24l01_screw_trans = [];
+nrf24l01_pin_loc = vec_to_array([0,-nrf24l01_pcb_dim.y/2,0]+[0,2+2.54/2,0],2*4)+pin_array(4,2);
+
+nrf24l01_top_component_trans = [
+    xyz_to_trans(nrf24l01_pcb_dim/2)-outset_xxyy_to_trans(3.5,3.5,33.5-8,0),
+    xyz_to_trans(nrf24l01_pcb_dim/2)-outset_xxyy_to_trans(0.4,1.7,6.2,14.3),
+    xyz_to_trans(nrf24l01_pcb_dim/2)-outset_xxyy_to_trans(4.4,7.7,15,0),
+];
+nrf24l01_top_component_z = [
+    9.5,
+    1,
+    1,
+];
+
+lr30_pcb_dim = [15.7,31.6,1.6];
+lr30_pcb_crn_r = 0;
+lr30_screw_trans = [];
+lr30_pin_loc = vec_to_array([0,-lr30_pcb_dim.y/2,0]+[0,1.75+2.54/2,0],2*6)+pin_array(6,2);
+lr30_sma_connector_x = (7.3-1.8)/2;
+lr30_top_component_trans = [
+    xyz_to_trans(lr30_pcb_dim/2)-outset_xxyy_to_trans(7.3-0.5,1.8-0.5,lr30_pcb_dim.y-6,0), //sma connector
+    xyz_to_trans(lr30_pcb_dim/2)-outset_xxyy_to_trans(7.3,1.8,27-2,0), //sma connector lugs
+    xyz_to_trans(lr30_pcb_dim/2)-outset_xxyy_to_trans(0,0,5.9,5.6), //lora module
+];
+lr30_top_component_z = [
+    3.6,
+    1.4,
+    2.4,
+];
+
+
+module lr30_placeholder() {
+    component_placeholder(lr30_pcb_dim,lr30_pcb_crn_r,lr30_screw_trans,lr30_pin_loc,[],[],true);
+}
+
+/**
+ * PN532 RFID module
+ */
+
+pn532_pcb_dim = [40.5,43,1.6];
+pn532_pcb_crn_r = 2;
+pn532_screw_trans = list_x_to_vec([-1,1]*pn532_pcb_dim.x/2-[-1,1]*7.6)+list_y_to_vec([-1,1]*pn532_pcb_dim.y/2-[-1,1]*7.6);
+pn532_pin_loc = concat(
+    vec_to_array(pn532_pcb_dim/2*ident_xyz(0,1,0)+[0,-6.75,0],4)+pin_array_row(4),
+    vec_to_array(pn532_pcb_dim/2*ident_xyz(1,0,0)+[-6.75,-(15.4-10.1)/2,0],8)+pin_array_row(8)*rotation_matrix(90),
+);
+
+pn532_top_component_trans = [
+    xyz_to_trans(pn532_pcb_dim/2)-outset_xxyy_to_trans(13,11.2,3.8,12.9), //misc components
+    xyz_to_trans(pn532_pcb_dim/2)-outset_xxyy_to_trans(8.6,26.1,26.8,6.9), //dip switch
+];
+pn532_top_component_z = [
+    1.2,
+    2.6,
+];
+
+
+gy_gps6m_v2_pcb_dim = [35.8,26.5,1.2];
+gy_gps6m_v2_pcb_crn_r = 0;
+gy_gps6m_v2_screw_trans = vec_to_array([0,0.9,0],4)+xyz_to_trans([30.4,20.6,0]/2);
+gy_gps6m_v2_pin_loc = [];
+
+gy_gps_v3_pcb_dim = [35.8,25.8,1.2];
+gy_gps_v3_pcb_crn_r = 0;
+gy_gps_v3_trans = xyz_to_trans([30.6,20.6,0]/2);
+gy_gps_v3_pin_loc = [];

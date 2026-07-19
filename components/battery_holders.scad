@@ -35,3 +35,7 @@ module battery_holder_18650_x1(placeholder=false) {
     }
     color("#377db1") translate([-65/2,0,20.4-18/2]) rotate([0,90,0]) cylinder_bev_rad(18/2,65,1,1);
 }
+
+module battery_holder_18650_x3(placeholder=false) {
+    for(ix=[-1,0,1]*19.3) translate([ix,0,0]) rotate([0,0,90])battery_holder_18650_x1();
+}

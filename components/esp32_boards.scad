@@ -10,17 +10,35 @@ nodemcu_v1_screw_trans = xyz_to_trans([21,43.5,0]/2);
 /*
  * ESP32-S3 Dev Kit
  */
-esp32s3_devkit_pcb_dim = [28,59.4,1.6]+[0,5,0];
+esp32s3_devkit_pcb_dim = [28,59.4,1.6];
+esp32s3_devkit_antenna_outset = 5;
+esp32s3_devkit_module_dim = [28,59.4,1.6]+[0,esp32s3_devkit_antenna_outset,0];
 esp32s3_devkit_pcb_crn_r = 0.5;
-esp32s3_devkit_pin_loc = vec_to_array(-[0,5,0]/2,2*21)+pin_array_dil(2*21,10*2.54,attach_center);
+esp32s3_devkit_pin_loc = vec_to_array(-[0,5,0]/2,2*21)*0+pin_array_dil(2*21,10*2.54,attach_center);
 esp32s3_devkit_screw_trans = [];
+
+esp32s3_devkit_top_component_trans = [
+    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(3,3,-esp32s3_devkit_antenna_outset,38), //esp32s3 module
+    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(3,3,0,0), //misc components
+    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(7.5,7.5,28.6,27.3), //buttons
+    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(10.7,10.7,22.8,29.1), //led
+    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(4,4,51.6,0), //usb ports
+];
+esp32s3_devkit_top_component_z = [
+    3.4,
+    2.8,
+    10,
+    10,
+    3.2,
+];
 
 
 /*
  * ESP32-C3 Supermini MCU
  */
 esp32c3_supermini_pcb_dim = [17.8,22.7,1.0];
-esp32c3_supermini_crn_r = 0;
+esp32c3_supermini_pcb_crn_r = 0;
+esp32c3_supermini_crn_r = esp32c3_supermini_pcb_crn_r; //backwards compatability
 esp32c3_supermini_screw_loc = [];
 esp32c3_supermini_pin_loc = concat(
     [for(ixm=[-1,1])for(ip=[0:8-1])-[ixm*(7-1),8-1,0]/2*2.54+[0,(3.3-1.6)/2,0]+[0,ip,0]*2.54],
@@ -37,3 +55,26 @@ esp32c3_supermini_top_component_z = [
     2,
     1,
 ];
+
+
+/*
+ * ESP32 DevKitC V4 (Wroom32)
+ */
+esp32_devkitc_v4_pcb_dim = [27.9,48.5,1.6];
+esp32_devkitc_v4_pcb_crn_r = 0;
+esp32_devkitc_v4_antenna_outset = 5.8;
+esp32_devkitc_v4_screw_loc = [];
+esp32_devkitc_v4_pin_loc = pin_array_dil(2*19,10*2.54);
+esp32_devkitc_v4_top_component_trans = [
+    xyz_to_trans(esp32_devkitc_v4_pcb_dim/2)-outset_xxyy_to_trans(3,3,-esp32_devkitc_v4_antenna_outset,28.5), //esp32s3 module
+    xyz_to_trans(esp32_devkitc_v4_pcb_dim/2)-outset_xxyy_to_trans(4.4-2,4.4-2,0,0), //misc components
+    xyz_to_trans(esp32_devkitc_v4_pcb_dim/2)-outset_xxyy_to_trans(4.5,4.5,39.3,0.9), //buttons
+    xyz_to_trans(esp32_devkitc_v4_pcb_dim/2)-outset_xxyy_to_trans(8,8,42,0), //usb ports
+];
+esp32_devkitc_v4_top_component_z = [
+    3.4,
+    1.6,
+    10,
+    3.2,
+];
+
