@@ -31,7 +31,7 @@ function pin_array_dil(num_pins=8,row_wid=3*2.54,attach_ident=attach_center) = l
     row_hgt = (num_pins/2-1)*2.54,
     half_array = [for(i=[0:num_pins/2-1]) [row_wid,row_hgt,0]/2*attach_ident+[row_wid,-row_hgt,0]/2+[0,i,0]*2.54],
 ) concat(
-    half_array*ident_xyz(-1,-1,0),
+    vec_to_array([0,row_hgt,0]*attach_ident,num_pins/2)+half_array*ident_xyz(-1,-1,0),
     half_array*ident_xyz(1,1,0),
 );
 
@@ -75,46 +75,75 @@ module component_co_downwards(neg_hgt,pos_hgt,trans_arr) {
 
 
 module component_placeholder(pcb_dim,crn_rad,screw_loc,pin_loc,top_component_trans=[],top_component_z=[],pin_headers=false) {
-    color("blue") translate([0,0,-pcb_dim[2]]) difference() {
-        cylinder_bev(max(crn_rad,0.01),pcb_dim[2],0,0,xyz_to_trans(pcb_dim/2)-outset_to_trans(crn_rad));
-        
-        if(len(screw_loc)>0) for(it=screw_loc) cylinder_bev_co_through(1.5,pcb_dim[2],0.01,0.01,0,[it]);
-    }
+    color("blue") pcb_placeholder(pcb_dim,crn_rad,screw_loc);
     
     if(len(pin_loc)>0) for(pin_i=[0:len(pin_loc)-1]) translate(pin_loc[pin_i]) {
-        color("black") cylinder_bev(clr_loose,2.54,0,clr_loose,xyz_to_trans([1,1,0]*2.54/2)-outset_to_trans(clr_loose));
-        color("white") translate([0,0,-3]) cylinder_bev(0.6/2,11,0.6/2/2,0.6/2/2);
+        pin_header_placeholder();
     }
     
     color("gray") if(len(top_component_trans)>0) for(cutout_i=[0:len(top_component_trans)-1]) cylinder_bev_co_blind_upwards(0.01,top_component_z[cutout_i],0,0,clr_component,top_component_trans[cutout_i]);
 }
 
+module pcb_placeholder(pcb_dim,crn_rad,screw_loc) {
+    translate([0,0,-pcb_dim[2]]) difference() {
+        cylinder_bev(max(crn_rad,0.01),pcb_dim[2],0,0,xyz_to_trans(pcb_dim/2)-outset_to_trans(crn_rad));
+        
+        if(len(screw_loc)>0) for(it=screw_loc) cylinder_bev_co_through(1.5,pcb_dim[2],0.01,0.01,0,[it]);
+    }
+}
+
 module pin_header_placeholder() {
-    color("#333333") cylinder_bev(clr_loose,2.5,0,clr_loose,xyz_to_trans([1,1,0]*2.54/2)-outset_to_trans(clr_loose));
-    color("#EFF4F7") translate([0,0,-3]) cylinder_bev(0.6/2,11,0.6/2/2,0.6/2/2);
-    translate([0,0,2.5]) children();
+    header_hgt = 2.5;
+
+    material_plastic_black() cylinder_bev(clr_loose,header_hgt,0,clr_loose,xyz_to_trans([1,1,0]*2.54/2)-outset_to_trans(clr_loose));
+
+    pin_r = 0.6/2;
+    material_nickel() translate([0,0,-3]) cylinder_bev(pin_r,11,pin_r/2,pin_r/2);
+
+    translate([0,0,header_hgt]) children();
+}
+
+module pin_header_placeholder_upwards() {
+    pin_header_placeholder() children();
+}
+
+module pin_header_placeholder_downwards() {
+    mirror([0,0,1]) pin_header_placeholder() children();
 }
 
 module pin_header_right_angle_placeholder(second_row=false) {
-    color("#333333") cylinder_bev(clr_loose,2.5,0,clr_loose,xyz_to_trans([1,1,0]*2.54/2)-outset_to_trans(clr_loose));
+    header_hgt = 2.5;
+
+    material_plastic_black() cylinder_bev(clr_loose,header_hgt,0,clr_loose,xyz_to_trans([1,1,0]*2.54/2)-outset_to_trans(clr_loose));
+
     pin_r = 0.6/2;
     let(radius=1,angle=90) {
-        color("#EFF4F7") translate([0,0,-3]) cylinder_bev(pin_r,3+(4+(second_row?2.54:0)-radius),pin_r/2,0);
+        material_nickel() translate([0,0,-3]) cylinder_bev(pin_r,3+(4+(second_row?2.54:0)-radius),pin_r/2,0);
+
         translate([0,0,4+(second_row?2.54:0)-radius]) rotate([0,0,-90]) translate([-1,0,0]*(radius+pin_r)) {
-            color("#EFF4F7") rotate([90,0,0]) rotate_extrude(angle=angle) translate([radius+pin_r,0]) {
+            material_nickel() rotate([90,0,0]) rotate_extrude(angle=angle) translate([radius+pin_r,0]) {
                 circle(r=pin_r);
             }
 
             rotate([0,-angle,0]) translate([1,0,0]*(radius+pin_r)) {
-                color("#EFF4F7") cylinder_bev(pin_r,(second_row?2.54:0)+7.2-radius,0,pin_r/2);
+                material_nickel() cylinder_bev(pin_r,(second_row?2.54:0)+7.2-radius,0,pin_r/2);
+
                 translate([0,0,(second_row?2.54:0)]) children();
             }
         }
     }
 }
 
+module pin_header_right_angle_placeholder_upwards() {
+    pin_header_right_angle_placeholder() children();
+}
+
+module pin_header_right_angle_placeholder_downwards() {
+    mirror([0,0,1]) pin_header_right_angle_placeholder() children();
+}
+
 module dupont_header_placeholder() {
-    color("#333333") translate(-[1,1,0]*2.54/2) cube([1,1,0]*2.54+[0,0,14]);
+    material_plastic_black() translate(-[1,1,0]*2.54/2) cube([1,1,0]*2.54+[0,0,14]);
 }
 
 
