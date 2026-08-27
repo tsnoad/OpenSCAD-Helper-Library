@@ -17,7 +17,8 @@ cc1101_top_component_z = [
 ];
 
 module cc1101_placeholder() {
-    component_placeholder(cc1101_pcb_dim,cc1101_pcb_crn_r,cc1101_screw_trans,cc1101_pin_loc,cc1101_top_component_trans,cc1101_top_component_z,true);
+    material_pcb_black() component_placeholder(cc1101_pcb_dim,cc1101_pcb_crn_r,cc1101_screw_trans,[],[],[],false);
+    for(it=cc1101_pin_loc) translate(it+[0,0,-cc1101_pcb_dim.z]) pin_header_placeholder_downwards();
 }
 
 
@@ -37,6 +38,11 @@ nrf24l01_top_component_z = [
     1,
 ];
 
+module nrf24l01_placeholder() {
+    material_pcb_black() component_placeholder(nrf24l01_pcb_dim,nrf24l01_pcb_crn_r,nrf24l01_screw_trans,[],[],[],false);
+    for(it=nrf24l01_pin_loc) translate(it+[0,0,-nrf24l01_pcb_dim.z]) pin_header_placeholder_downwards();
+}
+
 lr30_pcb_dim = [15.7,31.6,1.6];
 lr30_pcb_crn_r = 0;
 lr30_screw_trans = [];
@@ -55,7 +61,8 @@ lr30_top_component_z = [
 
 
 module lr30_placeholder() {
-    component_placeholder(lr30_pcb_dim,lr30_pcb_crn_r,lr30_screw_trans,lr30_pin_loc,[],[],true);
+    component_placeholder(lr30_pcb_dim,lr30_pcb_crn_r,lr30_screw_trans,[],[],[],false);
+    for(it=lr30_pin_loc) translate(it+[0,0,-lr30_pcb_dim.z]) pin_header_placeholder_downwards();
 }
 
 /**
@@ -83,9 +90,54 @@ pn532_top_component_z = [
 gy_gps6m_v2_pcb_dim = [35.8,26.5,1.2];
 gy_gps6m_v2_pcb_crn_r = 0;
 gy_gps6m_v2_screw_trans = vec_to_array([0,0.9,0],4)+xyz_to_trans([30.4,20.6,0]/2);
-gy_gps6m_v2_pin_loc = [];
+gy_gps6m_v2_pin_loc = vec_to_array(gy_gps6m_v2_pcb_dim/2*ident_xyz(1,0,0)-[1.75,0,0],4)+pin_array_row(4,attach_center)*rotation_matrix(90);
 
 gy_gps_v3_pcb_dim = [35.8,25.8,1.2];
 gy_gps_v3_pcb_crn_r = 0;
-gy_gps_v3_trans = xyz_to_trans([30.6,20.6,0]/2);
-gy_gps_v3_pin_loc = [];
+gy_gps_v3_screw_trans = xyz_to_trans([30.6,20.6,0]/2);
+gy_gps_v3_pin_loc = vec_to_array(gy_gps_v3_pcb_dim/2*ident_xyz(1,0,0)-[1.75,0,0],4)+pin_array_row(4,attach_center)*rotation_matrix(90);
+gy_gps_v3_top_component_trans = [];
+gy_gps_v3_top_component_z = [];
+
+
+/**
+ * Seeed Studio Xaio Halow Module
+ */
+
+wio_wm6108_pcb_dim = [42.2,25,1.6];
+wio_wm6108_pcb_crn_r = 2;
+// wio_wm6108_screw_trans = xyz_to_trans(wio_wm6108_pcb_dim/2-[1,1,0]*2)-outset_xxyy_to_trans(1,0,0,0)*(23-2); //2.5mm screws aren't useful to us
+wio_wm6108_screw_trans = [];
+wio_wm6108_pin_loc = concat(
+    [for(iy=[-3,3]) for(ix=[0:7-1]) + [-wio_wm6108_pcb_dim[0]/2+2.9210,0,0] + [ix,iy,0]*2.54],
+    [for(iy=[-1,1]) for(ix=[0:7-1]) + [-wio_wm6108_pcb_dim[0]/2+2.9210,0,0] + [ix,0,0]*2.54 + [0,iy,0]*22.3576/2],
+);
+wio_wm6108_top_component_trans = [
+    xyz_to_trans(wio_wm6108_pcb_dim/2)-outset_xxyy_to_trans(21.2,0.8,2.9,2.9), //passive components
+    xyz_to_trans(wio_wm6108_pcb_dim/2)-outset_xxyy_to_trans(24,5,5.6,5.6), //module
+    xyz_to_trans(wio_wm6108_pcb_dim/2)-outset_xxyy_to_trans(32-5,0,9.4-5,11.6-5), //ipex
+];
+wio_wm6108_top_component_z = [
+    1,
+    2,
+    10,
+];
+
+
+/**
+ * G-Nice RF SA818S Walkie-Talkie module
+ */
+
+sa818_pcb_dim = [35.9,19,1.0];
+sa818_pcb_crn_r = 0;
+sa818_screw_trans = [];
+sa818_pin_loc = [];
+
+sa818_top_component_trans = [
+    xyz_to_trans(sa818_pcb_dim/2)-outset_xxyy_to_trans(0.6,0.6,0.5,0.5), //rf shield
+];
+sa818_top_component_z = [
+    2.0,
+];
+
+

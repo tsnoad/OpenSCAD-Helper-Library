@@ -22,27 +22,28 @@ module sma_connector(panel_hgt=10,inset_body=0,placeholder=false) {
 }
 
 module sma_connector_placeholder(stem_hgt=1.6) {
-    color("#E1C16E") translate([0,0,-2]) {
-        cylinder_bev(bev_s/2,2,bev_s/2,bev_s/2,points_reg_polygon_flat(6)*(8/2-bev_s/2));
-    }
-    translate([0,0,stem_hgt]) {
-        color("#E1C16E") cylinder_bev(9.5/2,1,0,bev_s/2);
-        color("#E1C16E") cylinder_bev(8.7/2,1+1,0,bev_s/2);
-        color("#E1C16E") translate([0,0,1+1]) difference() {
-            cylinder_bev(bev_s/2,1.8,bev_s/2,bev_s/2,points_reg_polygon_flat(6)*(8/2-bev_s/2));
-            cylinder_bev_co_through(25.4/4/2,1.8,bev_s/2,bev_s/2);
+    material_brass() {
+        translate([0,0,-2]) {
+            cylinder_bev(bev_s/2,2,bev_s/2,bev_s/2,points_reg_polygon_flat(6)*(8/2-bev_s/2));
         }
-    }
-    
-    color("#E1C16E") difference() {
-        union() {
-            cylinder_bev(5.37/2,11,0,bev_s/2);
-            cylinder_bev_stud(25.4/4/2,11-0.38,bev_s,25.4/4/2-5.37/2);
+        translate([0,0,stem_hgt]) {
+            cylinder_bev(9.5/2,1,0,bev_s/2);
+            cylinder_bev(8.7/2,1+1,0,bev_s/2);
+            translate([0,0,1+1]) difference() {
+                cylinder_bev(bev_s/2,1.8,bev_s/2,bev_s/2,points_reg_polygon_flat(6)*(8/2-bev_s/2));
+                cylinder_bev_co_through(25.4/4/2,1.8,bev_s/2,bev_s/2);
+            }
         }
-        cylinder_bev_co_through(4.59/2,11,0,bev_s/2);
+        difference() {
+            union() {
+                cylinder_bev(5.37/2,11,0,bev_s/2);
+                cylinder_bev_stud(25.4/4/2,11-0.38,bev_s,25.4/4/2-5.37/2);
+            }
+            cylinder_bev_co_through(4.59/2,11,0,bev_s/2);
+        }
     }
 
-    color("white") difference() {
+    material_plastic_white() difference() {
         cylinder_bev(4.59/2,11-1.88);
         cylinder_bev_co_through(1.28/2,11-1.88,0,bev_s);
     }
@@ -51,7 +52,7 @@ module sma_connector_placeholder(stem_hgt=1.6) {
 n_connector_screw_trans = xyz_to_trans([1,1,0]*18/2);
 
 module n_connector_placeholder() {
-    color("#CBD1D8") difference() {
+    material_stainless_steel() difference() {
         union() {
             cylinder_bev(2,2,bev_s,bev_s,xyz_to_trans([1,1,0]*25.4/2)-outset_to_trans(2));
             translate([0,0,2]) cylinder_bev_stud(15.8/2,8.7,bev_s,bev_s);
@@ -66,7 +67,7 @@ module n_connector_placeholder() {
         translate([0,0,2+17-9]) cylinder_bev_co_blind_downwards(5/2,2,0,bev_s);
         translate([0,0,-3]) cylinder_bev_co_blind_upwards(9/2,2,bev_s,0);
     }
-    color("white") difference() {
+    material_plastic_white() difference() {
         union() {
             cylinder_bev(5/2,2+17-9,0,bev_s);
             translate([0,0,-3]) cylinder_bev(9/2,3,bev_s,0);
@@ -74,7 +75,7 @@ module n_connector_placeholder() {
         translate([0,0,-3]) cylinder_bev_co_through(3/2,3+(2+17-9),bev_s,bev_s);
     }
 
-    color("#E1C16E") translate([0,0,-9.3]) difference() {
+    material_brass() translate([0,0,-9.3]) difference() {
         cylinder_bev(3/2,9.3+(2+17-4),bev_s,bev_s);
         cylinder_bev_co_through(3/2-0.75,9.3+(2+17-4),bev_s,bev_s);
     }

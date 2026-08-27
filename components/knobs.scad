@@ -19,7 +19,7 @@ module knob_kn8f() {
     top_groove_wid = 1.6;
     top_groove_dep = 0.4;
 
-    color("#555555") difference() {
+    material_plastic_black() difference() {
         union() {
             cylinder_bev(knob_kn8f_r,knob_h1,bev_s,1);
 
@@ -48,5 +48,5 @@ module knob_kn8f() {
         }
     }
 
-    color("white") cylinder_bev(knob_r2-groove_dep-0.2,knob_h2-top_groove_dep-0.2);
+    material_plastic_white() cylinder_bev(knob_r2-groove_dep-0.2,knob_h2-top_groove_dep-0.2);
 }

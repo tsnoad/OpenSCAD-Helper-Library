@@ -1,4 +1,4 @@
-module antenna_goose() {
+module antenna_goose() material_plastic_black() {
     translate([0,0,1+1+1.8]) {
         cylinder_bev(14.3/2,15,bev_m);
         translate([0,0,8.8]) cylinder_bev(16/2,15-8.8,16/2-14.3/2,16/2-13.9/2);
@@ -14,7 +14,7 @@ module antenna_goose() {
     }
 }
 
-module antenna_duck() {
+module antenna_duck() material_plastic_black() {
     translate([0,0,1+1+1.8]) {
         hull() {
             cylinder_bev(12/2,10.7,bev_m);
@@ -28,7 +28,7 @@ module antenna_duck() {
     }
 }
 
-module antenna_whip() {
+module antenna_whip() material_plastic_black() {
     translate([0,0,1+1+1.8]) {
         cylinder_bev(11/2,64,bev_m,11/2-4/2);
         
@@ -38,7 +38,7 @@ module antenna_whip() {
     }
 }
 
-module antenna_wifi() {
+module antenna_wifi() material_plastic_black() {
     translate([0,0,1+1+1.8]) {
         hull() {
             cylinder_bev(13/2,116,bev_m,bev_m);
@@ -48,7 +48,7 @@ module antenna_wifi() {
     }
 }
 
-module antenna_gps() {
+module antenna_gps() material_plastic_black() {
     translate([0,0,1+1+1.8]) {
         cylinder_bev(23/2,56,bev_m,bev_m);
     }

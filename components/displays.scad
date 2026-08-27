@@ -44,12 +44,28 @@ lcd_st7789_2_8_display_crn_trans = xyz_to_trans(lcd_st7789_2_8_pcb_dim/2)-outset
 lcd_st7789_2_8_window_crn_r = 0;
 lcd_st7789_2_8_window_crn_trans = lcd_st7789_2_8_display_crn_trans-outset_xxyy_to_trans(3.3,3.3,2.6,8.8)-outset_to_trans(lcd_st7789_2_8_window_crn_r);
 
-lcd_st7789_2_8_btm_component_trans = [
-    xyz_to_trans(lcd_st7789_2_8_pcb_dim/2)-outset_xxyy_to_trans(7,7,3,18),
+lcd_st7789_2_8_btm_component_trans = let(pcb_crn_trans=xyz_to_trans(lcd_st7789_2_8_pcb_dim/2)) [
+    // xyz_to_trans(lcd_st7789_2_8_pcb_dim/2)-outset_xxyy_to_trans(7,7,3,18),
+    pcb_crn_trans-outset_xxyy_to_trans(39,3.8,25.5,44), //misc passive components
+    pcb_crn_trans-outset_xxyy_to_trans(4.4,44.1,30.4,44), //misc passive components
+    pcb_crn_trans-outset_xxyy_to_trans(11.7,11.7,7.1,66.4), //top frp connector
+    pcb_crn_trans-outset_xxyy_to_trans(13.9,13.9,52,2), //bottom frp connectors
+    (pcb_crn_trans-outset_xxyy_to_trans(1.6,48.6,14.9,61.5))*ident_xyz(1,1,0), //metal shell mounting tabs
+    (pcb_crn_trans-outset_xxyy_to_trans(1.6,48.6,14.9,61.5))*ident_xyz(1,-1,0), //metal shell mounting tabs
+    (pcb_crn_trans-outset_xxyy_to_trans(1.6,48.6,14.9,61.5))*ident_xyz(-1,1,0), //metal shell mounting tabs
+    (pcb_crn_trans-outset_xxyy_to_trans(1.6,48.6,14.9,61.5))*ident_xyz(-1,-1,0), //metal shell mounting tabs
 ];
-lcd_st7789_2_8_btm_component_z = [
-    1.6+lcd_st7789_2_8_pcb_dim.z,
-];
+lcd_st7789_2_8_btm_component_z = list_add([
+    // 1.6+lcd_st7789_2_8_pcb_dim.z,
+    1.8,
+    0.4,
+    2.2,
+    2.2,
+    0.7,
+    0.7,
+    0.7,
+    0.7,
+],lcd_st7789_2_8_pcb_dim.z);
 
 module lcd_st7789_2_8_placeholder() {
     component_placeholder(lcd_st7789_2_8_pcb_dim,lcd_st7789_2_8_pcb_crn_r,lcd_st7789_2_8_screw_trans,lcd_st7789_2_8_pin_loc,[],[],true);
@@ -101,10 +117,18 @@ module lcd_ili9431_2_8_placeholder() {
  * 0.96" OLED display
  */
 
-oled_0_96_pcb_dim = [26,26,1.0+2];
+oled_0_96_pcb_dim = [26,26,1.0];
 oled_0_96_pcb_crn_r = 0;
 oled_0_96_pin_loc = vec_to_array(oled_0_96_pcb_dim/2*ident_xyz(0,-1,0)+[0,1.5,0],4)+pin_array_row(4);
 oled_0_96_screw_trans = [];
+
+oled_0_96_display_hgt = 2.0;
+oled_0_96_display_crn_r = 0;
+oled_0_96_display_crn_trans = xyz_to_trans(oled_0_96_pcb_dim/2)-outset_xxyy_to_trans(0.6,0.6,4.4,4.4)-outset_to_trans(oled_0_96_display_crn_r);
+
+oled_0_96_window_crn_r = 0;
+oled_0_96_window_crn_trans = xyz_to_trans(oled_0_96_pcb_dim/2)-outset_xxyy_to_trans(1.2,1.2,5.5,8.5);
+
 oled_0_96_btm_component_trans = [
     xyz_to_trans(oled_0_96_pcb_dim/2)-outset_xxyy_to_trans(0.8,0.8,9.4,13-4), //misc passive components
     xyz_to_trans(oled_0_96_pcb_dim/2)-outset_xxyy_to_trans(6.7,6.7,4.5,13), //misc passive components
@@ -115,4 +139,50 @@ oled_0_96_btm_component_z = [
     1.2,
     0.6,
 ]+[1,1,1]*(oled_0_96_pcb_dim.z);
-oled_0_96_window_crn_trans = xyz_to_trans(oled_0_96_pcb_dim/2)-outset_xxyy_to_trans(1.2,1.2,5.5,8.5);
+
+/**
+ * ST7567A SPI LCD Display
+ * https://www.tztstore.com/goods/show-6385.html
+ */
+
+lcd_st7567a_pcb_dim = [46.9,34.5,1.2];
+lcd_st7567a_pcb_crn_r = 0;
+lcd_st7567a_pin_loc = vec_to_array(lcd_st7567a_pcb_dim/2*ident_xyz(0,-1,0)-[0,-1.5,0],10)+pin_array_row(10,attach_center);
+lcd_st7567a_screw_trans = [];
+
+lcd_st7567a_display_hgt = 4.2;
+lcd_st7567a_display_crn_r = 0;
+lcd_st7567a_display_crn_trans = xyz_to_trans(lcd_st7567a_pcb_dim/2)-outset_xxyy_to_trans(0.7,0.7,3.8,0.7)-outset_to_trans(lcd_st7567a_display_crn_r);
+
+lcd_st7567a_window_crn_r = 0.5;
+lcd_st7567a_window_crn_trans = lcd_st7567a_display_crn_trans+outset_to_trans(lcd_st7567a_display_crn_r)-outset_to_trans(lcd_st7567a_window_crn_r)-outset_xxyy_to_trans(3,3,2.5,7.3);
+
+lcd_st7567a_btm_component_trans = [
+    xyz_to_trans(lcd_st7567a_pcb_dim/2)-outset_xxyy_to_trans(11.2,11.2,9.3,15.2), //misc components
+    xyz_to_trans(lcd_st7567a_pcb_dim/2)-outset_xxyy_to_trans(4.4,37.4-2,2.2,28.5), //tab for metal screen housing
+    xyz_to_trans(lcd_st7567a_pcb_dim/2)-outset_xxyy_to_trans(4.4,37.4,30.9,0.2), //tab for metal screen housing
+    (xyz_to_trans(lcd_st7567a_pcb_dim/2)-outset_xxyy_to_trans(4.4,37.4-2,2.2,28.5))*ident_xyz(-1,1,0), //tab for metal screen housing
+    (xyz_to_trans(lcd_st7567a_pcb_dim/2)-outset_xxyy_to_trans(4.4,37.4,30.9,0.2))*ident_xyz(-1,1,0), //tab for metal screen housing
+];
+lcd_st7567a_btm_component_z = [
+    1.0+lcd_st7567a_pcb_dim.z,
+    2.4+lcd_st7567a_pcb_dim.z,
+    2.4+lcd_st7567a_pcb_dim.z,
+    2.4+lcd_st7567a_pcb_dim.z,
+    2.4+lcd_st7567a_pcb_dim.z,
+];
+
+module lcd_st7567a_placeholder() {
+    component_placeholder(lcd_st7567a_pcb_dim,lcd_st7567a_pcb_crn_r,lcd_st7567a_screw_trans,[],[],[],false);
+
+    for(it=lcd_st7567a_pin_loc) translate(it+[0,0,-lcd_st7567a_pcb_dim.z]) pin_header_right_angle_placeholder_downwards();
+
+    material_plastic_black() difference() {
+        cylinder_bev(max(lcd_st7567a_display_crn_r,0.2),lcd_st7567a_display_hgt,0,0.2,lcd_st7567a_display_crn_trans-outset_to_trans(0.2));
+        cylinder_oh_bev_co_through(lcd_st7567a_window_crn_r,lcd_st7567a_display_hgt,0.01,0.2,0,lcd_st7567a_window_crn_trans);
+    }
+
+    material_lcd() difference() {
+        cylinder_bev(lcd_st7567a_window_crn_r+0.5,lcd_st7567a_display_hgt-0.5,0,0,lcd_st7567a_window_crn_trans);
+    }
+}

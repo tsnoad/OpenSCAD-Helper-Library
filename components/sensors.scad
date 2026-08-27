@@ -18,3 +18,34 @@ ir_module_top_component_z = [
     1,
     5.2,
 ];
+
+/**
+ * CJMCU-2317 MCP23017 module
+ */
+
+cjmcu_2617_pcb_dim = [23.7,26.4,1.6];
+cjmcu_2617_pcb_crn_r = 0;
+cjmcu_2617_pin_loc = concat(
+    vec_to_array(cjmcu_2617_pcb_dim/2*ident_xyz(-1,0,0)+[1.75,0,0],10)+pin_array_row(10)*rotation_matrix(90),
+    vec_to_array(cjmcu_2617_pcb_dim/2*ident_xyz(1,0,0)-[1.75,0,0],10)+pin_array_row(10)*rotation_matrix(90),
+    vec_to_array(cjmcu_2617_pcb_dim/2*ident_xyz(1,0,0)-[1.75+2.54,0,0],10)+pin_array_row(10)*rotation_matrix(90),
+);
+cjmcu_2617_screw_trans = [];
+cjmcu_2617_top_component_trans = [
+    xyz_to_trans(cjmcu_2617_pcb_dim/2)-outset_xxyy_to_trans(4.2,9.1,8.8,8.8), //ic
+    xyz_to_trans(cjmcu_2617_pcb_dim/2)-outset_xxyy_to_trans(4.4,15.2,21.2,2.8), //misc components
+    xyz_to_trans(cjmcu_2617_pcb_dim/2)-outset_xxyy_to_trans(4.6,15.9,3.5,19.5), //misc components
+];
+cjmcu_2617_top_component_z = [
+    2,
+    0.8,
+    0.8,
+];
+
+module cjmcu_2617_placeholder() {
+    material_pcb_black() component_placeholder(cjmcu_2617_pcb_dim,cjmcu_2617_pcb_crn_r,cjmcu_2617_screw_trans,[],[],[],false);
+
+    for(it=cjmcu_2617_pin_loc) translate(it+[0,0,-cjmcu_2617_pcb_dim.z]) pin_header_placeholder_downwards() dupont_header_placeholder();
+
+    material_plastic_black() for(i=[0:len(cjmcu_2617_top_component_trans)-1]) let(component_crn_trans=cjmcu_2617_top_component_trans[i],component_z=cjmcu_2617_top_component_z[i]) echo(i,cjmcu_2617_top_component_trans,component_crn_trans) cylinder_bev(0.2,component_z,0,0,component_crn_trans-outset_to_trans(0.2));
+}

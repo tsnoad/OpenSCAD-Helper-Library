@@ -56,7 +56,37 @@ module thread(d=3,p=0.5,l=4) {
 
 // module screw_
 
-module screw_m3_torx_placeholder(len=8,head_h=2.4) color("#CFD4D9") {
+iso4762_data = [
+ // [d,     p_a,   d_k,     k,      s,      t       ]
+    [3,     0.5,   5.5,     3,      2.5,    1.3,    ],
+    [4,     0.7,   7,       4,      3,      2,      ],
+];
+
+module screw_head_cap_iso4762(size_metric=3) {
+    d_k = 5.5; //head diameter
+    k = 3; //head height
+    s = 2.5; //socket diameter
+    t = 1.3; //socket depth
+    v = 0.3; //top bevel
+
+    difference() {
+        cylinder_bev(d_k/2,k,0.2,v);
+        translate([0,0,k]) {
+            intersection() {
+                cylinder_bev_co_blind_downwards(0.1,t+(s/2/cos(30))*tan(30),0,0.1,0,points_reg_polygon_flat(6)*(s/2-0.1));
+                rotate_extrude() polygon([
+                    [0,0.01],
+                    [s/2/cos(30),0.01],
+                    [s/2/cos(30),-t],
+                    [0,-t-(s/2/cos(30))*tan(30)],
+                ]);
+            }
+            cylinder_bev_co_blind_downwards(s/2,t,0,s/2*(1/cos(30)-1)+0.1);
+        }
+    }
+}
+
+module screw_m3_torx_placeholder(len=8,head_h=2.4) {
     // torx_a = 2.8/2; //radius of outside lobes
     // torx_re = torx_a * 0.1; //radius of lobes
     // torx_b = torx_a * 0.72; //2.05/2; //radius of inside web

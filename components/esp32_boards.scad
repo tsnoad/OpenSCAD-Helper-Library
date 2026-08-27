@@ -48,12 +48,55 @@ esp32c3_supermini_pin_loc = concat(
 //[for(ix=[-1,1])for(ip=[0:7])[ix*(7/2-0.5)*2.54,(3.3-1.6)/2+(-(8/2-0.5)+ip)*2.54,0]],
     
 esp32c3_supermini_top_component_trans = [
-    xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(2.4,2.4,3.1,0),
-    xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(5.8,5.8,0.4,0),
+    // xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(2.4,2.4,3.1,0),
+    // xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(5.8,5.8,0.4,0),
+    xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(2.2,2.2,3.6,0.6), //misc components
+    xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(5.3,5.3,0.4,19.6), //antenna?
+    xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(3.5-1,3.5-1,12,8.2), //buttons
+    xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(3.7-1,3.7-1,15.5-2,0), //usb port
 ];
 esp32c3_supermini_top_component_z = [
-    2,
-    1,
+    // 2,
+    // 1,
+    1.0,
+    1.0,
+    10,
+    3.2,
+];
+
+
+
+/*
+ * ESP32-S3 Supermini MCU
+ */
+esp32s3_supermini_pcb_dim = [17.8,23.5,1.0];
+esp32s3_supermini_pcb_crn_r = 0;
+esp32s3_supermini_crn_r = esp32s3_supermini_pcb_crn_r; //backwards compatability
+esp32s3_supermini_screw_loc = [];
+esp32s3_supermini_pin_loc = concat(
+    vec_to_array(-[0,5,0]/2,2*9)*0+pin_array_dil(2*9,6*2.54,attach_center),
+);
+
+// esp32s3_supermini_button_loc = [];
+//[for(ix=[-1,1])for(ip=[0:7])[ix*(7/2-0.5)*2.54,(3.3-1.6)/2+(-(8/2-0.5)+ip)*2.54,0]],
+    
+esp32s3_supermini_top_component_trans = [
+    xyz_to_trans(esp32s3_supermini_pcb_dim/2)-outset_xxyy_to_trans(2.2,2.2,3.2,0.6), //misc components
+    xyz_to_trans(esp32s3_supermini_pcb_dim/2)-outset_xxyy_to_trans(3.2,7.7,0.4,20.8), //antenna?
+    xyz_to_trans(esp32s3_supermini_pcb_dim/2)-outset_xxyy_to_trans(2.4,2.4,13.7,7.1), //buttons
+    xyz_to_trans(esp32s3_supermini_pcb_dim/2)-outset_xxyy_to_trans(13.6,2.4,4.6,16.7), //neopixel
+    vec_to_array(esp32s3_supermini_pcb_dim/2*ident_xyz(1,1,0)-[2.9,1.6,0],4)+xyz_to_trans([1,1,0]*0.5), //pwr led
+    vec_to_array(esp32s3_supermini_pcb_dim/2*ident_xyz(-1,1,0)-[-2.9,1.6,0],4)+xyz_to_trans([1,1,0]*0.5), //bat led
+    xyz_to_trans(esp32s3_supermini_pcb_dim/2)-outset_xxyy_to_trans(3.7-1,3.7-1,16.8-2,0), //usb port
+];
+esp32s3_supermini_top_component_z = [
+    1.0,
+    1.0,
+    10,
+    10,
+    10,
+    10,
+    3.2,
 ];
 
 
