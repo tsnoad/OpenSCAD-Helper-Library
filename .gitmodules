@@ -1,0 +1,3 @@
+[submodule "fonts/comfortaa"]
+	path = fonts/comfortaa
+	url = https://github.com/googlefonts/comfortaa.git
