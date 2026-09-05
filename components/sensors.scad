@@ -49,3 +49,23 @@ module cjmcu_2617_placeholder() {
 
     material_plastic_black() for(i=[0:len(cjmcu_2617_top_component_trans)-1]) let(component_crn_trans=cjmcu_2617_top_component_trans[i],component_z=cjmcu_2617_top_component_z[i]) echo(i,cjmcu_2617_top_component_trans,component_crn_trans) cylinder_bev(0.2,component_z,0,0,component_crn_trans-outset_to_trans(0.2));
 }
+
+/**
+ * MAX6675 Thermocouple breakout with screw terminals
+ */
+max6675_pcb_dim = [16,32.2,1.2];
+max6675_pcb_crn_r = 0;
+max6675_pin_loc = concat(
+    vec_to_array(max6675_pcb_dim/2*ident_xyz(0,1,0)-[0,2,0],5)+pin_array_row(5),
+    vec_to_array(max6675_pcb_dim/2*ident_xyz(0,-1,0)-[0,-2.5,0],2)+list_x_to_vec([-1,1]*3*2.54/2),
+);
+max6675_screw_trans = [[0,0.7,0]];
+
+max6675_top_component_trans = let(pcb_dim=max6675_pcb_dim,pcb_crn_trans=xyz_to_trans(pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(2,1,21,4.7-1), //ic and misc passive
+    pcb_crn_trans-outset_xxyy_to_trans(0,0,0,20), //terminal block
+];
+max6675_top_component_z = [
+    1.6,
+    20,
+];

@@ -1,0 +1,84 @@
+/**
+ * LX LISC V2 lithium ion BMS (2S/3S)
+ */
+
+lxliscv2_pcb_dim = [18,31,1.2];
+lxliscv2_pcb_crn_r = 0;
+
+lxliscv2_pin_loc = concat(
+    vec_to_array(lxliscv2_pcb_dim/2*ident_xyz(0,-1,0)+[0,1.5,0],7)+pin_array_row(7),
+    [for(ix=[-1,1]) [3*2.54,lxliscv2_pcb_dim.y/2-1.5,0]*ident_xyz(ix,1,0)],
+);
+
+lxliscv2_top_component_trans = [
+    xyz_to_trans(lxliscv2_pcb_dim/2)-outset_xxyy_to_trans(0.4,0.6,3,9.6), //misc components
+    xyz_to_trans(lxliscv2_pcb_dim/2)-outset_xxyy_to_trans(8.5,1.4,13.2,11), //inductor
+    xyz_to_trans(lxliscv2_pcb_dim/2)-outset_xxyy_to_trans(3.1,12.7,20.3,8.4), //led
+    xyz_to_trans(lxliscv2_pcb_dim/2)-outset_xxyy_to_trans(4.5,4.5,24-4,0), //usb ports
+];
+lxliscv2_top_component_z = [
+    1.4,
+    3,
+    50,
+    3.2,
+];
+
+/**
+ * Mini Lithium Ion BMS with 5V output boost (1S)
+ */
+lxlbc3_pcb_dim = [12.2,15.8,1.0];
+lxlbc3_pcb_crn_r = 0.5;
+lxlbc3_pin_loc = let(pcb_dim=lxlbc3_pcb_dim) concat(
+    vec_to_array(pcb_dim/2*ident_xyz(0,-1,0)+[0,1,0],4)+pin_array_row(4),
+    vec_to_array(pcb_dim/2*ident_xyz(0,-1,0)+[0,9,0],5)+pin_array_row(5),
+);
+lxlbc3_top_component_trans = let(pcb_dim=lxlbc3_pcb_dim,pcb_crn_trans=xyz_to_trans(pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(0.5,0.5,2,6), //misc components
+    pcb_crn_trans-outset_xxyy_to_trans(7.3,0.5,3.3,8), //inductor
+    pcb_crn_trans-outset_xxyy_to_trans(0.5,9.4,3.6,8.8), //led
+    pcb_crn_trans-outset_xxyy_to_trans(1.3,1.3,9.4,0), //usb ports
+];
+lxlbc3_top_component_z = [
+    1.4,
+    3.4,
+    20,
+    3.2,
+];
+
+/**
+ * USB PD Trigger module
+ */
+usb_pd_trigger_pcb_dim = [20.3,30.1,1.6];
+usb_pd_trigger_pcb_crn_r = 0;
+usb_pd_trigger_pin_loc = let(pcb_dim=usb_pd_trigger_pcb_dim) concat(
+    vec_to_array(pcb_dim/2*ident_xyz(0,-1,0)+[0,1.75,0],4)+pin_array_dil(4,7*2.54,attach_top),
+    vec_to_array(pcb_dim/2*ident_xyz(0,-1,0)+[0,2.25,0],2)+list_x_to_vec([-1,1]*2.54)
+);
+usb_pd_trigger_screw_trans = [];
+usb_pd_trigger_top_component_trans = let(pcb_dim=usb_pd_trigger_pcb_dim,pcb_crn_trans=xyz_to_trans(pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(1,pcb_dim.x/2,7,3.5), //misc components
+    pcb_crn_trans-outset_xxyy_to_trans(pcb_dim.x/2,1,13,0.6), //misc components
+    pcb_crn_trans-outset_xxyy_to_trans(13.6,1,12.3,8.6), //dip switch
+
+    //alternate type
+    pcb_crn_trans-outset_xxyy_to_trans(4.4,pcb_dim.x/2,7.8,10.5-2), //misc components
+    pcb_crn_trans-outset_xxyy_to_trans(0.5,pcb_dim.x/2,21.8,2.1), //misc components
+    pcb_crn_trans-outset_xxyy_to_trans(0.7,pcb_dim.x/2,5.8,22.2), //misc components
+    pcb_crn_trans-outset_xxyy_to_trans(pcb_dim.x/2,0.9,12,0.9), //misc components
+    pcb_crn_trans-outset_xxyy_to_trans(8.8,2.1,5.9,18.3), //dip switch
+    
+    pcb_crn_trans-outset_xxyy_to_trans(5,5,23,-1), //usb c connector
+];
+usb_pd_trigger_top_component_z = [
+    1.6,
+    1.6,
+    2.2,
+
+    1.6,
+    1.6,
+    1.6,
+    1.6,
+    2.4,
+
+    3.2,
+];

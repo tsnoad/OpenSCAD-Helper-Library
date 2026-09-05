@@ -186,3 +186,28 @@ module lcd_st7567a_placeholder() {
         cylinder_bev(lcd_st7567a_window_crn_r+0.5,lcd_st7567a_display_hgt-0.5,0,0,lcd_st7567a_window_crn_trans);
     }
 }
+
+/**
+ * MAX7219 7-segment 8-digit 0.36" display
+ */
+ 
+max7219_pcb_dim = [82.6,15,1.6];
+max7219_pcb_crn_r = 0;
+max7219_pin_loc = concat(
+    vec_to_array(max7219_pcb_dim/2*ident_xyz(1,0,0)-[7.5,0,0],5)+pin_array_row(5)*rotation_matrix(90),
+    vec_to_array(max7219_pcb_dim/2*ident_xyz(-1,0,0)-[-7.8,0,0],5)+pin_array_row(5)*rotation_matrix(90),
+);
+max7219_screw_trans = xyz_to_trans([76.3,8.6,0]/2);
+
+max7219_display_hgt = 11;
+max7219_display_crn_r = 0;
+max7219_display_crn_trans = xyz_to_trans(max7219_pcb_dim/2)-outset_xxyy_to_trans(13,9,1,1)-outset_to_trans(max7219_display_crn_r);
+
+max7219_btm_component_trans = [
+    xyz_to_trans(max7219_pcb_dim/2)-outset_xxyy_to_trans(20.6,17,1.7,1.7), //IC and led pins
+    xyz_to_trans(max7219_pcb_dim/2)-outset_xxyy_to_trans(13.6,max7219_pcb_dim.x/2,6,3.3), //misc diode
+];
+max7219_btm_component_z = [
+    max7219_pcb_dim.z+2.4,
+    max7219_pcb_dim.z+1.4,
+];

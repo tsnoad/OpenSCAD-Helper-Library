@@ -6,6 +6,21 @@ nodemcu_v1_pcb_crn_r = 2;
 nodemcu_v1_pin_loc = pin_array_dil(30,9*2.54,attach_center);
 nodemcu_v1_screw_trans = xyz_to_trans([21,43.5,0]/2);
 
+nodemcu_v1_top_component_trans = let(pcb_dim=nodemcu_v1_pcb_dim,pcb_crn_trans=xyz_to_trans(pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(5-1.5,5-1.5,-0.3,24), //esp8266 antenna/pcb
+    pcb_crn_trans-outset_xxyy_to_trans(6.5,6.5,7.8,25.6), //esp8266 module
+    pcb_crn_trans-outset_xxyy_to_trans(4-1,4-1,5,6), //misc components
+    pcb_crn_trans-outset_xxyy_to_trans(5,5,pcb_dim.y-5.8,0.5), //buttons
+    pcb_crn_trans-outset_xxyy_to_trans(9.2-2,9.2-2,43-1,-1.2), //usb port
+];
+nodemcu_v1_top_component_z = [
+    0.8,
+    3,
+    2.0,
+    10,
+    3.2,
+];
+
 
 /*
  * ESP32-S3 Dev Kit
@@ -48,19 +63,15 @@ esp32c3_supermini_pin_loc = concat(
 //[for(ix=[-1,1])for(ip=[0:7])[ix*(7/2-0.5)*2.54,(3.3-1.6)/2+(-(8/2-0.5)+ip)*2.54,0]],
     
 esp32c3_supermini_top_component_trans = [
-    // xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(2.4,2.4,3.1,0),
-    // xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(5.8,5.8,0.4,0),
     xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(2.2,2.2,3.6,0.6), //misc components
     xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(5.3,5.3,0.4,19.6), //antenna?
-    xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(3.5-1,3.5-1,12,8.2), //buttons
+    xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(3.5-1,3.5-1,12.4,7.2), //buttons
     xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(3.7-1,3.7-1,15.5-2,0), //usb port
 ];
 esp32c3_supermini_top_component_z = [
-    // 2,
-    // 1,
     1.0,
     1.0,
-    10,
+    2.8,
     3.2,
 ];
 
