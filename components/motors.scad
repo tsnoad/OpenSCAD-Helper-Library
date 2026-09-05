@@ -50,3 +50,20 @@ module nema17_stepper_placeholder(stepper_len=34) {
 
 
 // nema14_stepper_screw_trans = xyz_to_trans([1,1,0]*26/2);
+
+/**
+ * BD6736 motor driver module
+ */
+bd6736_motor_driver_pcb_dim = [19.3,13.6,1.4];
+bd6736_motor_driver_pcb_crn_r = 0;
+bd6736_motor_driver_pin_loc = concat(
+    vec_to_array(bd6736_motor_driver_pcb_dim/2*ident_xyz(1,0,0)-[2,0,0],4)+pin_array_row(4,gravity_center)*rotation_matrix(90),
+    vec_to_array(bd6736_motor_driver_pcb_dim/2*ident_xyz(-1,0,0)+[2,0,0],3)+pin_array_row(3,gravity_center)*rotation_matrix(90),
+);
+bd6736_motor_driver_screw_trans = [];
+bd6736_motor_driver_top_component_trans = let(pcb_dim=bd6736_motor_driver_pcb_dim,pcb_crn_trans=xyz_to_trans(pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(3,4.8-1,2,1), //misc components
+];
+bd6736_motor_driver_top_component_z = [
+    1.2,
+];

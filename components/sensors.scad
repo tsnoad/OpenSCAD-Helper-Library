@@ -69,3 +69,24 @@ max6675_top_component_z = [
     1.6,
     20,
 ];
+
+/**
+ * TTP223 touch sensor module
+ */
+ttp223_pcb_dim = [11,14.7,0.8];
+ttp223_pcb_crn_r = 0;
+ttp223_pin_loc = vec_to_array(ttp223_pcb_dim/2*ident_xyz(0,1,0)-[0,2,0],3)+pin_array_row(3);
+ttp223_screw_trans = [];
+
+ttp223_btm_component_trans = let(pcb_crn_trans=xyz_to_trans(ttp223_pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(3.6-1,4.2-1,0.6,9.6), //ic
+    pcb_crn_trans-outset_xxyy_to_trans(8.5,0.8,1,4-1), //diodes
+    pcb_crn_trans-outset_xxyy_to_trans(2.6,2.6,6.6-1,6.2), //misc passives
+    pcb_crn_trans-outset_xxyy_to_trans(0.8,8.8,2,4.6-1), //misc passives
+];
+ttp223_btm_component_z = let(pcb_dim=ttp223_pcb_dim) [
+    pcb_dim.z+1.0,
+    pcb_dim.z+0.6,
+    pcb_dim.z+0.2,
+    pcb_dim.z+0.2,
+];
