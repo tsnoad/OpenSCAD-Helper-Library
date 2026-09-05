@@ -1,0 +1,44 @@
+/**
+ * Colors for common materials
+ */
+
+
+/**
+ * Selective rendering based on material
+ * 
+ * This can be used to only render a specific material
+ * The intent is to be able to render multiple STL files, which could then be imported into blender and assigned material properties, and so create more photo-realistic rendered images
+ *
+ * eg: define this at the start of your SCAD file to only show the stainless steel parts
+ * show_only_material == "stainless_steel";
+ */
+
+module show_material(material_color) {
+    if(is_undef(show_only_material)) {
+        color(material_color) children();
+    } else {
+        if(str("material_",show_only_material) == parent_module()) color(material_color) children();
+    }
+}
+
+module material_brass() show_material("#E1C16E") children();
+module material_nickel() show_material("#EFF4F7") children();
+module material_stainless_steel() show_material("#CBD1D8") children();
+module material_stainless_steel_black_oxide() show_material("#333333") children();
+
+module material_plastic_black() show_material("#333333") children();
+module material_plastic_white() show_material("#ffffff") children();
+module material_plastic_grey() show_material("#ffffff") children();
+module material_plastic_red() show_material("#ffffff") children();
+module material_plastic_blue() show_material("#377db1") children();
+
+module material_rubber_black() show_material("#333333") children();
+
+module material_pcb_black() show_material("#333333") children();
+module material_pcb_green() show_material("#357922") children();
+module material_pcb_blue() show_material("#2149D1") children();
+module material_pcb_red() show_material("#AB2A1B") children();
+
+module material_lcd() show_material("#6d7f8b") children();
+
+module material_3dprint(3dprint_color) show_material(3dprint_color) children();
