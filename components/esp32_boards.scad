@@ -21,6 +21,12 @@ nodemcu_v1_top_component_z = [
     3.2,
 ];
 
+module nodemcu_v1_placeholder() {
+    material_pcb_black() pcb_placeholder(nodemcu_v1_pcb_dim,nodemcu_v1_pcb_crn_r,[],nodemcu_v1_pin_loc);
+    for(it=nodemcu_v1_pin_loc) pcb_hole_castellated_placeholder(nodemcu_v1_pcb_dim,it,ident_xyz(sign(it.x)));
+    usbc_placeholder(nodemcu_v1_pcb_dim);
+}
+
 
 /*
  * ESP32-S3 Dev Kit
