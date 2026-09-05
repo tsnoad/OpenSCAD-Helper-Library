@@ -1,5 +1,6 @@
 clr_pcb = clr_close;
 clr_component = clr_loose;
+clr_component_z = 0.4;
 
 function pin_dupont_header_co_crn_trans(pin_loc=[0,0,0]) = vec_to_array(pin_loc,4)+xyz_to_trans([1,1,0]*2.54/2);
 function pin_jstxh_header_co_crn_trans(pin_loc=[0,0,0],rotate=0) = vec_to_array(pin_loc,4)+outset_xxyy_to_trans(2,3.7,2.5,2.5)*rotation_matrix(rotate);
@@ -44,16 +45,11 @@ module component_pcb_co(pcb_dim,crn_rad=0) {
 }
 
 module component_top_component_co(top_component_trans,top_component_z,breakthrough_hgt) {
-    clr_z = 0.4;
-    
-    if(len(top_component_trans)>0) for(cutout_i=[0:len(top_component_trans)-1]) component_co_upwards(top_component_z[cutout_i]+clr_z,breakthrough_hgt,top_component_trans[cutout_i]);
+    if(len(top_component_trans)>0) for(cutout_i=[0:len(top_component_trans)-1]) component_co_upwards(top_component_z[cutout_i]+clr_component_z,breakthrough_hgt,top_component_trans[cutout_i]);
 }
 
-
 module component_btm_component_co(btm_component_trans,btm_component_z,breakthrough_hgt) {
-    clr_z = 0.4;
-    
-    if(len(btm_component_trans)>0) for(cutout_i=[0:len(btm_component_trans)-1]) component_co_downwards(btm_component_z[cutout_i]+clr_z,breakthrough_hgt,btm_component_trans[cutout_i]);
+    if(len(btm_component_trans)>0) for(cutout_i=[0:len(btm_component_trans)-1]) component_co_downwards(btm_component_z[cutout_i]+clr_component_z,breakthrough_hgt,btm_component_trans[cutout_i]);
 }
 
 module component_co_upwards(co_hgt,breakthrough_hgt,trans_arr) {
@@ -167,3 +163,40 @@ module usbc_wall_co(pcb_dim,wall_dist=clr_loose,wall_thk=4,wall_inset=4-w6) {
     }
 }
 
+module usbc_module_intersect(pcb_dim,wall_dist=clr_pcb) {
+    intersection() {
+        children();
+        translate(-[1,2,1]*50+[0,pcb_dim.y/2+wall_dist,0]) cube([2,2,2]*50);
+    }
+}
+
+module usbc_module_flipped_port_intersect(pcb_dim,wall_dist=clr_pcb) {
+    intersection() {
+        children();
+        translate([0,0,-pcb_dim.z]) {
+            translate(-[1,1,0]*50+[0,0,-3.2-clr_component_z]) cube([2,2,2]*50);
+            translate(-[1,0,1]*50+[0,pcb_dim.y/2+wall_dist+bev_m,0]) cube([2,2,2]*50);
+        }
+    }
+}
+
+wall_symbol_console = 1;
+wall_symbol_thunderbolt = 2;
+
+module wall_symbol(wall_symbol=wall_symbol_console,symbol_crn_r=0.4,symbol_dep=0.4,symbol_char_hgt=2.4) rotate([-90,0,0]) {
+    //border around symbol
+    difference() {
+        crn_trans = xyz_to_trans([1.6,1,0]*symbol_char_hgt+[1,1,0]*1);
+        cylinder_bev_stud(1+symbol_crn_r,symbol_dep,symbol_dep,0,crn_trans);
+        translate([0,0,symbol_dep]) cylinder_bev_co_blind_downwards(1-symbol_crn_r,symbol_dep,symbol_dep-0.01,0.01,0,crn_trans);
+    }
+
+    if(wall_symbol == wall_symbol_console) {
+        reflect_y() cylinder_bev_stud(symbol_crn_r,symbol_dep,symbol_dep,0,[[1.6-tan(45),0,0],[1.6,1,0]]*symbol_char_hgt);
+        cylinder_bev_stud(symbol_crn_r,symbol_dep,symbol_dep,0,[[0,1,0],[-1.6,1,0]]*symbol_char_hgt);
+    }
+
+    if(wall_symbol == wall_symbol_thunderbolt) {
+        duplicate_radial_by_n(2) cylinder_bev_stud(symbol_crn_r,symbol_dep,symbol_dep,0,[[-tan(36),0,0],[0,1,0],[-tan(5),0,0]]*symbol_char_hgt);
+    }
+}
