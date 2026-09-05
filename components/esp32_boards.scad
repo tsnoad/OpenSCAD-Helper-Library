@@ -75,6 +75,13 @@ esp32c3_supermini_top_component_z = [
     3.2,
 ];
 
+module esp32c3_supermini_placeholder() {
+    material_pcb_black() pcb_placeholder(esp32c3_supermini_pcb_dim,esp32c3_supermini_pcb_crn_r,[],esp32c3_supermini_pin_loc);
+    usbc_placeholder(esp32c3_supermini_pcb_dim);
+
+    for(it=esp32c3_supermini_pin_loc) pcb_hole_castellated_placeholder(esp32c3_supermini_pcb_dim,it,ident_xyz(sign(it.x)));
+}
+
 
 
 /*

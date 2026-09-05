@@ -45,6 +45,15 @@ lxlbc3_top_component_z = [
     3.2,
 ];
 
+module lxlbc3_placeholder() {
+    pin_loc = [for(i=[0,3,4,8]) lxlbc3_pin_loc[i]];
+
+    material_pcb_black() pcb_placeholder(lxlbc3_pcb_dim,lxlbc3_pcb_crn_r,[],pin_loc);
+    usbc_placeholder(lxlbc3_pcb_dim);
+
+    for(it=pin_loc) pcb_hole_placeholder(lxlbc3_pcb_dim,it);
+}
+
 /**
  * USB PD Trigger module
  */

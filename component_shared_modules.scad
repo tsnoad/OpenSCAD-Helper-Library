@@ -69,9 +69,8 @@ module component_co_downwards(neg_hgt,pos_hgt,trans_arr) {
     }
 }
 
-
 module component_placeholder(pcb_dim,crn_rad,screw_loc,pin_loc,top_component_trans=[],top_component_z=[],pin_headers=false) {
-    color("blue") pcb_placeholder(pcb_dim,crn_rad,screw_loc);
+    color("blue") pcb_placeholder(pcb_dim,crn_rad,screw_loc,pin_loc);
     
     if(len(pin_loc)>0) for(pin_i=[0:len(pin_loc)-1]) translate(pin_loc[pin_i]) {
         pin_header_placeholder();
@@ -80,11 +79,29 @@ module component_placeholder(pcb_dim,crn_rad,screw_loc,pin_loc,top_component_tra
     color("gray") if(len(top_component_trans)>0) for(cutout_i=[0:len(top_component_trans)-1]) cylinder_bev_co_blind_upwards(0.01,top_component_z[cutout_i],0,0,clr_component,top_component_trans[cutout_i]);
 }
 
-module pcb_placeholder(pcb_dim,crn_rad,screw_loc) {
-    translate([0,0,-pcb_dim[2]]) difference() {
-        cylinder_bev(max(crn_rad,0.01),pcb_dim[2],0,0,xyz_to_trans(pcb_dim/2)-outset_to_trans(crn_rad));
+module pcb_placeholder(pcb_dim,crn_rad,screw_loc=[],pin_loc=[]) {
+    translate([0,0,-pcb_dim.z]) difference() {
+        cylinder_bev(max(crn_rad,0.01),pcb_dim.z,0,0,xyz_to_trans(pcb_dim/2)-outset_to_trans(crn_rad));
         
-        if(len(screw_loc)>0) for(it=screw_loc) cylinder_bev_co_through(1.5,pcb_dim[2],0.01,0.01,0,[it]);
+        if(len(screw_loc)>0) for(it=screw_loc) cylinder_bev_co_through(1.5,pcb_dim.z,0.01,0.01,0,[it]);
+        if(len(pin_loc)>0) for(it=pin_loc) cylinder_bev_co_through(0.8/2,pcb_dim.z,0.01,0.01,0.05,[it]);
+    }
+}
+
+module pcb_hole_placeholder(pcb_dim,pin_it) {
+    material_nickel() translate([0,0,-pcb_dim.z]+pin_it+[0,0,-0.05]) difference() {
+        cylinder_bev(0.5,pcb_dim.z+2*0.05,0.05,0.05,xyz_to_trans([1,1,0]*(2/2-0.5)));
+        cylinder_bev_co_through(0.8/2,pcb_dim.z+2*0.05,0.01,0.01);
+    }
+}
+
+module pcb_hole_castellated_placeholder(pcb_dim,pin_it,pin_align) {
+    material_nickel() translate([0,0,-pcb_dim.z]+[0,0,-0.05]) intersection() {
+        cylinder_bev(0.05,pcb_dim.z+2*0.05,0.05,0.05,xyz_to_trans(pcb_dim/2));
+        translate(pin_it) difference() {
+            cylinder_bev(0.5,pcb_dim.z+2*0.05,0.05,0.05,xyz_to_trans([1,1,0]*(2/2-0.5))+xyz_to_trans([10,0,0],pin_align));
+            cylinder_bev_co_through(0.8/2,pcb_dim.z+2*0.05,0.01,0.01,0);
+        }
     }
 }
 
@@ -142,6 +159,32 @@ module dupont_header_placeholder() {
     material_plastic_black() translate(-[1,1,0]*2.54/2) cube([1,1,0]*2.54+[0,0,14]);
 }
 
+module usbc_placeholder(pcb_dim,socket_outset=1.2) {
+    usbc_dim = [8.94,3.16,0];
+    usbc_crn_r = 1.2;
+    usbc_crn_trans = vec_to_array([0,-usbc_dim.y/2,0],4)+xyz_to_trans(usbc_dim/2);
+
+    translate([0,pcb_dim.y/2-7.35+socket_outset,0]) {
+        rotate([-90,0,0]) {
+            material_nickel() difference() {
+                union() {
+                    cylinder_bev(usbc_crn_r,7.35,0.1,0.1,usbc_crn_trans-outset_to_trans(usbc_crn_r));
+                    cylinder_bev(0.1,7.35-2.6,0.1,0.1,usbc_crn_trans-outset_xxyy_to_trans(0.1,0.1,usbc_dim.y/2,0));
+                }
+                cylinder_bev_co_through(usbc_crn_r-0.4,7.35,0.1,0.1,0,usbc_crn_trans-outset_to_trans(usbc_crn_r));
+            }
+            material_plastic_black() {
+                cylinder_bev(usbc_crn_r-0.4,1,0.1,0.1,usbc_crn_trans-outset_to_trans(usbc_crn_r));
+                translate([0,0,1]) cylinder_bev_stud(0.4,-1+7.35,0.2,0.2,vec_to_array([0,-usbc_dim.y/2,0],4)+xyz_to_trans([6.69,1.2,0]/2)-outset_to_trans(0.4));
+            }
+        }
+
+        material_nickel() reflect_x() translate([8.65/2,0,0]+[0,0,-pcb_dim.z]+[0,0,-0.05]) {
+            translate([0,1.1/2,0]) cylinder_bev(0.6,pcb_dim.z+2*0.05,0.05,0.05,list_y_to_vec([-1,1]*1.1/2));
+            translate([0,1.1/2+4.2,0]) cylinder_bev(0.6,pcb_dim.z+2*0.05,0.05,0.05,list_y_to_vec([-1,1]*0.8/2));
+        }
+    }
+}
 
 module usbc_wall_co(pcb_dim,wall_dist=clr_loose,wall_thk=4,wall_inset=4-w6) {
     usbc_crn_trans = xy1xy2_to_trans(list_x_to_vec([-1,1]*9/2)+list_y_to_vec([0,-3.2]));
