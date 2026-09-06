@@ -15,6 +15,8 @@
 
 module show_material(material_color) {
     if(is_undef(show_only_material)) {
+        if(!is_undef(list_materials) && list_materials) echo(str("[MATERIAL] ",parent_module()));
+
         color(material_color) children();
     } else {
         if(str("material_",show_only_material) == parent_module()) color(material_color) children();
@@ -25,6 +27,7 @@ module material_brass() show_material("#E1C16E") children();
 module material_nickel() show_material("#EFF4F7") children();
 module material_stainless_steel() show_material("#CBD1D8") children();
 module material_stainless_steel_black_oxide() show_material("#333333") children();
+module material_gold() show_material("#f5f0bf") children();
 
 module material_plastic_black() show_material("#333333") children();
 module material_plastic_white() show_material("#ffffff") children();
@@ -40,5 +43,7 @@ module material_pcb_blue() show_material("#2149D1") children();
 module material_pcb_red() show_material("#AB2A1B") children();
 
 module material_lcd() show_material("#6d7f8b") children();
+
+module material_led_emitter() show_material("#eaea4e") children();
 
 module material_3dprint(3dprint_color) show_material(3dprint_color) children();
