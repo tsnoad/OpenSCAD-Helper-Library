@@ -93,7 +93,7 @@ ttp223_btm_component_z = let(pcb_dim=ttp223_pcb_dim) [
 
 module ttp223_placeholder() {
     material_pcb_red() pcb_placeholder(ttp223_pcb_dim,ttp223_pcb_crn_r,[],ttp223_pin_loc);
-    for(it=ttp223_pin_loc) pcb_hole_placeholder(ttp223_pcb_dim,it,ident_xyz(sign(it.x)));
+    for(it=ttp223_pin_loc) pcb_hole_placeholder(ttp223_pcb_dim,it);
 
     material_plastic_white() translate([0,ttp223_pcb_dim.x/2-ttp223_pcb_dim.y/2,0]) {
         difference() {
