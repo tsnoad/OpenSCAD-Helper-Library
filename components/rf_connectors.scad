@@ -80,3 +80,37 @@ module n_connector_placeholder() {
         cylinder_bev_co_through(3/2-0.75,9.3+(2+17-4),bev_s,bev_s);
     }
 }
+
+module ipex_placeholder() {
+    material_plastic_white() cylinder_bev(0.2,0.35,0,0,xyz_to_trans([1,1,0]*2.6/2)-outset_to_trans(0.2));
+
+    //pins
+    material_gold() {
+        cylinder_bev(0.1,0.2,0,0,xyz_to_trans([3,1.8,0]/2));
+        cylinder_bev(0.1,0.2,0,0,xyz_to_trans([0.6,3.1/2,0]/2,attach_top));
+        difference() {
+            cylinder_bev(0.1,0.35+0.1,0,0,xyz_to_trans([0.6,3.1/2,0]/2,attach_bottom));
+            cylinder_bev_co_through(2/2-0.2,1.25);
+        }
+    }
+
+
+    //solder pads
+    material_nickel() {
+        reflect_x() cylinder_bev(0.05,0.05,0,0.05,vec_to_array([1.475,0,0],4)+xyz_to_trans([1.05,2.2,0]/2)-outset_to_trans(0.05));
+
+        cylinder_bev(0.05,0.05,0,0.05,vec_to_array([0,1.525,0],4)+xyz_to_trans([1,1.05,0]/2)-outset_to_trans(0.05));
+    }
+
+    material_gold() {
+        difference() {
+            union() {
+                cylinder_bev(2/2-0.05,1.25,0,0.1);
+                cylinder_bev(2/2,0.6-0.05,0,0.1);
+                translate([0,0,0.6]) cylinder_bev(2/2,1.25-0.6,0.1,0.1);
+            }
+            cylinder_bev_co_through(2/2-0.2,1.25,0,0.025);
+        }
+        cylinder_bev(0.5/2,1.25,0,0.05);
+    }
+}

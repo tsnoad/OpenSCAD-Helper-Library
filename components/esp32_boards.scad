@@ -22,21 +22,28 @@ nodemcu_v1_top_component_z = [
 ];
 
 module nodemcu_v1_placeholder() {
-    material_pcb_black() pcb_placeholder(nodemcu_v1_pcb_dim,nodemcu_v1_pcb_crn_r,[],nodemcu_v1_pin_loc);
-    for(it=nodemcu_v1_pin_loc) pcb_hole_castellated_placeholder(nodemcu_v1_pcb_dim,it,ident_xyz(sign(it.x)));
-    usbc_placeholder(nodemcu_v1_pcb_dim);
-}
+    pcb_dim = nodemcu_v1_pcb_dim;
+    pcb_crn_r = nodemcu_v1_pcb_crn_r;
+    pin_loc = nodemcu_v1_pin_loc;
+    screw_trans = nodemcu_v1_screw_trans;
 
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+    usbc_placeholder(pcb_dim);
+}
 
 /*
  * ESP32-S3 Dev Kit
  */
-esp32s3_devkit_pcb_dim = [28,59.4,1.6];
-esp32s3_devkit_antenna_outset = 5;
-esp32s3_devkit_module_dim = [28,59.4,1.6]+[0,esp32s3_devkit_antenna_outset,0];
-esp32s3_devkit_pcb_crn_r = 0.5;
-esp32s3_devkit_pin_loc = vec_to_array(-[0,5,0]/2,2*21)*0+pin_array_dil(2*21,10*2.54,attach_center);
+esp32s3_devkit_pcb_dim = [28.2,56.8,1.6];
+esp32s3_devkit_antenna_outset = 6;
+esp32s3_devkit_module_dim = esp32s3_devkit_pcb_dim+[0,esp32s3_devkit_antenna_outset,0];
+esp32s3_devkit_pcb_crn_r = 0;
+esp32s3_devkit_pin_loc = pin_array_dil(2*22,10*2.54,attach_center);
 esp32s3_devkit_screw_trans = [];
+esp32s3_devkit_usbc_x = [-1,1]*10.8/2;
+
+esp32s3_devkit_neopixel_loc = [esp32s3_devkit_pcb_dim/2*ident_xyz(1,1,0)-[8.5,17.5]];
 
 esp32s3_devkit_top_component_trans = [
     xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(3,3,-esp32s3_devkit_antenna_outset,38), //esp32s3 module
@@ -53,6 +60,44 @@ esp32s3_devkit_top_component_z = [
     3.2,
 ];
 
+module esp32s3_devkit_placeholder() {
+    pcb_dim = esp32s3_devkit_pcb_dim;
+    pcb_crn_r = esp32s3_devkit_pcb_crn_r;
+    pin_loc = esp32s3_devkit_pin_loc;
+
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+    for(x=esp32s3_devkit_usbc_x) translate([x,0,0]) usbc_placeholder(pcb_dim);
+
+    for(it=esp32s3_devkit_neopixel_loc) translate(it) led5050_placeholder(4);
+}
+
+
+/*
+ * ESP32-S3 Dev Kit
+ */
+// esp32s3_devkit_pcb_dim = [28,59.4,1.6];
+// esp32s3_devkit_antenna_outset = 5;
+// esp32s3_devkit_module_dim = [28,59.4,1.6]+[0,esp32s3_devkit_antenna_outset,0];
+// esp32s3_devkit_pcb_crn_r = 0.5;
+// esp32s3_devkit_pin_loc = vec_to_array(-[0,5,0]/2,2*21)*0+pin_array_dil(2*21,10*2.54,attach_center);
+// esp32s3_devkit_screw_trans = [];
+
+// esp32s3_devkit_top_component_trans = [
+//     xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(3,3,-esp32s3_devkit_antenna_outset,38), //esp32s3 module
+//     xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(3,3,0,0), //misc components
+//     xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(7.5,7.5,28.6,27.3), //buttons
+//     xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(10.7,10.7,22.8,29.1), //led
+//     xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(4,4,51.6,0), //usb ports
+// ];
+// esp32s3_devkit_top_component_z = [
+//     3.4,
+//     2.8,
+//     10,
+//     10,
+//     3.2,
+// ];
+
 
 /*
  * ESP32-C3 Supermini MCU
@@ -68,11 +113,11 @@ esp32c3_supermini_pin_loc = concat(
 // esp32c3_supermini_button_loc = [];
 //[for(ix=[-1,1])for(ip=[0:7])[ix*(7/2-0.5)*2.54,(3.3-1.6)/2+(-(8/2-0.5)+ip)*2.54,0]],
     
-esp32c3_supermini_top_component_trans = [
-    xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(2.2,2.2,3.6,0.6), //misc components
-    xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(5.3,5.3,0.4,19.6), //antenna?
-    xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(3.5-1,3.5-1,12.4,7.2), //buttons
-    xyz_to_trans(esp32c3_supermini_pcb_dim/2)-outset_xxyy_to_trans(3.7-1,3.7-1,15.5-2,0), //usb port
+esp32c3_supermini_top_component_trans = let(crn_trans=xyz_to_trans(esp32c3_supermini_pcb_dim/2)) [
+    crn_trans-outset_xxyy_to_trans(2.2,2.2,3.6,0.6), //misc components
+    crn_trans-outset_xxyy_to_trans(5.3,5.3,0.4,19.6), //antenna?
+    crn_trans-outset_xxyy_to_trans(3.5-1,3.5-1,12.4,7.2), //buttons
+    crn_trans-outset_xxyy_to_trans(3.7-1,3.7-1,15.5-2,0), //usb port
 ];
 esp32c3_supermini_top_component_z = [
     1.0,
@@ -82,10 +127,52 @@ esp32c3_supermini_top_component_z = [
 ];
 
 module esp32c3_supermini_placeholder() {
-    material_pcb_black() pcb_placeholder(esp32c3_supermini_pcb_dim,esp32c3_supermini_pcb_crn_r,[],esp32c3_supermini_pin_loc);
-    usbc_placeholder(esp32c3_supermini_pcb_dim);
+    pcb_dim = esp32c3_supermini_pcb_dim;
+    pcb_crn_r = esp32c3_supermini_pcb_crn_r;
+    pin_loc = esp32c3_supermini_pin_loc;
 
-    for(it=esp32c3_supermini_pin_loc) pcb_hole_castellated_placeholder(esp32c3_supermini_pcb_dim,it,ident_xyz(sign(it.x)));
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    usbc_placeholder(pcb_dim);
+
+    for(it=pin_loc) pcb_hole_castellated_placeholder(pcb_dim,it,ident_xyz(sign(it.x)));
+}
+
+/*
+ * ESP32-C3 Supermini Plus MCU
+ */
+esp32c3_superminiplus_pcb_dim = [17.8,22.7,1.0];
+esp32c3_superminiplus_pcb_crn_r = 0;
+esp32c3_superminiplus_crn_r = esp32c3_superminiplus_pcb_crn_r; //backwards compatability
+esp32c3_superminiplus_screw_loc = [];
+esp32c3_superminiplus_pin_loc = concat(
+    [for(ixm=[-1,1])for(ip=[0:8-1])-[ixm*(7-1),8-1,0]/2*2.54+[0,(3.3-1.6)/2,0]+[0,ip,0]*2.54],
+);
+
+// esp32c3_superminiplus_button_loc = [];
+//[for(ix=[-1,1])for(ip=[0:7])[ix*(7/2-0.5)*2.54,(3.3-1.6)/2+(-(8/2-0.5)+ip)*2.54,0]],
+    
+esp32c3_superminiplus_top_component_trans = let(crn_trans=xyz_to_trans(esp32c3_superminiplus_pcb_dim/2)) [
+    crn_trans-outset_xxyy_to_trans(2.2,2.2,3.6,0.6), //misc components
+    crn_trans-outset_xxyy_to_trans(5.3,5.3,0.4,19.6), //antenna?
+    crn_trans-outset_xxyy_to_trans(3.5-1,3.5-1,12.4,7.2), //buttons
+    crn_trans-outset_xxyy_to_trans(3.7-1,3.7-1,15.5-2,0), //usb port
+];
+esp32c3_superminiplus_top_component_z = [
+    1.0,
+    1.0,
+    2.8,
+    3.2,
+];
+
+module esp32c3_superminiplus_placeholder() {
+    pcb_dim = esp32c3_superminiplus_pcb_dim;
+    pcb_crn_r = esp32c3_superminiplus_pcb_crn_r;
+    pin_loc = esp32c3_superminiplus_pin_loc;
+
+    material_pcb_red() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    usbc_placeholder(pcb_dim);
+
+    for(it=pin_loc) pcb_hole_castellated_placeholder(pcb_dim,it,ident_xyz(sign(it.x)));
 }
 
 
@@ -122,6 +209,17 @@ esp32s3_supermini_top_component_z = [
     10,
     3.2,
 ];
+
+module esp32s3_supermini_placeholder() {
+    pcb_dim = esp32s3_supermini_pcb_dim;
+    pcb_crn_r = esp32s3_supermini_pcb_crn_r;
+    pin_loc = esp32s3_supermini_pin_loc;
+
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    usbc_placeholder(pcb_dim);
+
+    for(it=pin_loc) pcb_hole_castellated_placeholder(pcb_dim,it,ident_xyz(sign(it.x)));
+}
 
 
 /*
