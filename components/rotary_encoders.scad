@@ -48,18 +48,21 @@ module rotary_encoder_placeholder(inset_body=0) {
 }
 
 module rotary_encoder_keyestudio_placeholder(inset_body=0) {
+    stem_r = rotary_encoder_keyestudio_stem_r;
     rotary_encoder_placeholder(inset_body);
 
     color("#333333") translate([0,0,-6-1.6]) cylinder_bev(2,1.6,0,bev_s,xyz_to_trans([30,20,0]/2)-outset_to_trans(2)+vec_to_array(-[-30/2+stem_r+3.1+4,0,0],4));
 }
 
 module rotary_encoder_roundpcb_placeholder(inset_body=0) {
+    stem_r = rotary_encoder_keyestudio_stem_r;
     rotary_encoder_placeholder(inset_body);
 
     color("#333333") translate([0,0,-6-1.6]) cylinder_bev(23.6/2,1.6,bev_s,bev_s);
 }
 
 module rotary_encoder_seesaw_placeholder(inset_body=0) {
+    stem_r = rotary_encoder_keyestudio_stem_r;
     rotate([0,0,45]) rotary_encoder_placeholder(inset_body);
 
     color("#333333") translate([0,0,-6-1.6]) cylinder_bev(2,1.6,bev_s,bev_s,xyz_to_trans([1,1,0]*25.4/2)-outset_to_trans(2));

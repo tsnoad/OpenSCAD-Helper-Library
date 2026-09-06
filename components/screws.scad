@@ -86,7 +86,7 @@ module screw_head_cap_iso4762(size_metric=3) {
     }
 }
 
-module screw_m3_torx_placeholder(len=8,head_h=2.4) {
+module screw_m3_torx_placeholder(len=8,head_h=2.4) rotate([0,0,rands(0,360,1)[0]]) {
     // torx_a = 2.8/2; //radius of outside lobes
     // torx_re = torx_a * 0.1; //radius of lobes
     // torx_b = torx_a * 0.72; //2.05/2; //radius of inside web
@@ -106,7 +106,45 @@ module screw_m3_torx_placeholder(len=8,head_h=2.4) {
     mirror([0,0,1]) cylinder_bev_stud(1.5,len,bev_s,0.5);
 }
 
-module nut_m3(nut_hgt=2.2) color("#CFD4D9") difference() {
-    cylinder_bev(bev_s,nut_hgt,bev_s,bev_s,points_reg_polygon_flat(6)*(5.5/2-bev_s));
-    cylinder_bev_co_through(1.5,nut_hgt,bev_s,bev_s);
+/**
+ * ISO 4032 Nut
+ */
+
+// module nut_iso4032(thread_d,) 
+module nut_m3(nut_hgt=2.2) {
+    rotate([0,0,rands(0,360,1)[0]]) difference() {
+        nut_crn_r = 0.2;
+        nut_flat_r = 5.5/2;
+        nut_point_r = 5.5/2/cos(30);
+
+        intersection() {
+            cylinder_bev(nut_crn_r,nut_hgt,0,0,points_reg_polygon_flat(6)*(nut_flat_r-nut_crn_r));
+            rotate_extrude() polygon([
+                [0,0],
+                [nut_flat_r-0.2,0],
+                [nut_point_r,(nut_point_r-(nut_flat_r-0.2))*tan(30)],
+                [nut_point_r,nut_hgt-(nut_point_r-(nut_flat_r-0.2))*tan(30)],
+                [nut_flat_r-0.2,nut_hgt],
+                [0,nut_hgt],
+            ]);
+        }
+        cylinder_bev_co_through(1.5,nut_hgt,0.2,0.2);
+    }
+    translate([0,0,nut_hgt]) children();
+}
+
+/**
+ * ISO 7089 Washer
+ */
+
+module washer_m3(washer_hgt=0.5) {
+    outer_r = 7/2;
+    inner_r = 3.2/2;
+
+    rotate([0,0,rands(0,360,1)[0]]) translate([inner_r-3/2,0,0]) difference() {
+        cylinder_bev(outer_r,washer_hgt,0.1,0.1);
+        cylinder_bev_co_through(inner_r,washer_hgt,0.1,0.1);
+    }
+
+    translate([0,0,washer_hgt]) children();
 }

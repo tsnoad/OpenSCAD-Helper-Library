@@ -107,8 +107,23 @@ lcd_ili9431_2_8_btm_component_z = [
 // lcd_ili9431_2_8_body_crn_trans = xyz_to_trans(lcd_ili9431_2_8_pcb_dim/2)-outset_xxyy_to_trans(0,0,5.5,5.9);
 
 module lcd_ili9431_2_8_placeholder() {
-    component_placeholder(lcd_ili9431_2_8_pcb_dim,lcd_ili9431_2_8_pcb_crn_r,lcd_ili9431_2_8_screw_trans,lcd_ili9431_2_8_pin_loc,[],[],true);
-    color("#333333") cylinder_bev(max(lcd_ili9431_2_8_display_crn_r,0.01),lcd_ili9431_2_8_display_hgt,0,min(bev_s,lcd_ili9431_2_8_display_crn_r),lcd_ili9431_2_8_display_crn_trans);
+    pcb_dim = lcd_ili9431_2_8_pcb_dim;
+    pcb_crn_r = lcd_ili9431_2_8_pcb_crn_r;
+    pin_loc = lcd_ili9431_2_8_pin_loc;
+    screw_trans = lcd_ili9431_2_8_screw_trans;
+
+    material_pcb_red() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    material_plastic_black() difference() {
+        cylinder_bev(max(lcd_ili9431_2_8_display_crn_r,0.2),lcd_ili9431_2_8_display_hgt,0,0.2,lcd_ili9431_2_8_display_crn_trans-outset_to_trans(0.2));
+        cylinder_oh_bev_co_through(lcd_ili9431_2_8_window_crn_r,lcd_ili9431_2_8_display_hgt,0.01,0.2,0.01,lcd_ili9431_2_8_window_crn_trans);
+    }
+
+    material_lcd() difference() {
+        cylinder_bev(lcd_ili9431_2_8_window_crn_r+0.5,lcd_ili9431_2_8_display_hgt-0.5,0,0,lcd_ili9431_2_8_window_crn_trans);
+    }
 }
 
 
@@ -173,9 +188,14 @@ lcd_st7567a_btm_component_z = [
 ];
 
 module lcd_st7567a_placeholder() {
-    component_placeholder(lcd_st7567a_pcb_dim,lcd_st7567a_pcb_crn_r,lcd_st7567a_screw_trans,[],[],[],false);
+    pcb_dim = lcd_st7567a_pcb_dim;
+    pcb_crn_r = lcd_st7567a_pcb_crn_r;
+    pin_loc = lcd_st7567a_pin_loc;
+    screw_trans = lcd_st7567a_screw_trans;
 
-    for(it=lcd_st7567a_pin_loc) translate(it+[0,0,-lcd_st7567a_pcb_dim.z]) pin_header_right_angle_placeholder_downwards();
+    material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
 
     material_plastic_black() difference() {
         cylinder_bev(max(lcd_st7567a_display_crn_r,0.2),lcd_st7567a_display_hgt,0,0.2,lcd_st7567a_display_crn_trans-outset_to_trans(0.2));
@@ -213,12 +233,17 @@ max7219_btm_component_z = [
 ];
 
 module max7219_display_placeholder() {
-    material_pcb_green() component_placeholder(max7219_display_pcb_dim,max7219_display_pcb_crn_r,max7219_display_screw_trans,[],[],[],false);
+    pcb_dim = max7219_display_pcb_dim;
+    pcb_crn_r = max7219_display_pcb_crn_r;
+    pin_loc = max7219_display_pin_loc;
+    screw_trans = max7219_display_screw_trans;
 
-    // for(it=lcd_st7567a_pin_loc) translate(it+[0,0,-lcd_st7567a_pcb_dim.z]) pin_header_right_angle_placeholder_downwards();
+    material_pcb_green() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
 
     material_plastic_white() cylinder_bev(max(max7219_display_crn_r,0.01),max7219_display_hgt-0.2,0,0,max7219_display_crn_trans);
     material_plastic_black() translate([0,0,max7219_display_hgt-0.2]) cylinder_bev(max(max7219_display_crn_r,0.01),0.2,0,0,max7219_display_crn_trans);
+
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
 
     //     cylinder_oh_bev_co_through(lcd_st7567a_window_crn_r,lcd_st7567a_display_hgt,0.01,0.2,0,lcd_st7567a_window_crn_trans);
 
