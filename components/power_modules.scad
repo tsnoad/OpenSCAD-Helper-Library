@@ -91,3 +91,27 @@ usb_pd_trigger_top_component_z = [
 
     3.2,
 ];
+
+/**
+ * N-Channel MOSFET module (custom made pcb)
+ */
+
+mosfet_nchan_pcb_dim = [15,28,1.6];
+mosfet_nchan_pcb_crn_r = 2;
+mosfet_nchan_pin_loc = concat(
+    [for(ix=[-2:-1]) for(iy=[2]) [ix,iy,0]*2.54],
+    [for(ix=[1:2]) for(iy=[2:4]) [ix,iy,0]*2.54],
+    [for(ix=[1:2]) for(iy=[-2]) [ix,iy,0]*2.54],
+);
+mosfet_nchan_screw_trans = list_x_to_vec(-[-1,1]*(mosfet_nchan_pcb_dim.x/2-3))+list_y_to_vec([-1,1]*(mosfet_nchan_pcb_dim.y/2-3));
+
+module mosfet_nchan_placeholder() {
+    pcb_dim = mosfet_nchan_pcb_dim;
+    pcb_crn_r = mosfet_nchan_pcb_crn_r;
+    pin_loc = mosfet_nchan_pin_loc;
+    screw_trans = mosfet_nchan_screw_trans;
+
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+}

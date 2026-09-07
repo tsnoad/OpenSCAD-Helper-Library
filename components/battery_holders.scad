@@ -81,3 +81,38 @@ module battery_holder_18650_x1(placeholder=false) {
 module battery_holder_18650_x3(placeholder=false) {
     for(ix=[-1,0,1]*19.3) translate([ix,0,0]) rotate([0,0,90])battery_holder_18650_x1();
 }
+
+/**
+ * 5231 Spring terminal
+ */
+
+springterminal5231_thk = 0.4;
+springterminal5231_widh = 5/2;
+module springterminal5231_crosssection() {
+    // polygon([[1,1],[-1,1],[-1,-1],[1,-1]]*[[springterminal5231_widh,0],[0,springterminal5231_thk/2]]);
+    polygon([[1,1],[-1,1],[-1,-1],[1,-1]]*[[springterminal5231_thk/2,0],[0,springterminal5231_widh]]);
+}
+
+module springterminal_straight(straight_len=10) {
+    linear_extrude(height=straight_len) springterminal5231_crosssection();
+    translate([0,0,straight_len]) children();
+}
+
+module springterminal_corner(corner_r=0.5,corner_a=90) {
+    translate([sign(corner_a),0,0]*corner_r) {
+        rotate([0,0,180]) rotate([90,0,0]) rotate_extrude(angle=corner_a) translate([sign(corner_a),0]*corner_r) springterminal5231_crosssection();
+        rotate([0,corner_a,0]) translate([-sign(corner_a),0,0]*corner_r) children();
+    }
+}
+
+module springterminal5231_placeholder() {
+    material_nickel() difference() {
+        rotate([0,0,90]) rotate([0,-90,0]) translate([springterminal5231_thk/2,0,-2.8]) {
+            springterminal_straight(7.5-0.5) springterminal_corner(0.5,90)
+                springterminal_straight(-0.5+13.5-1) springterminal_corner(1,-90-45)
+                    springterminal_straight(-1+9-3) springterminal_corner(3,-90) springterminal_straight(1);
+        }
+        cylinder_bev_co_through(1.5,springterminal5231_thk,0.01,0.01);
+    }
+    translate([0,0,springterminal5231_thk]) children();
+}

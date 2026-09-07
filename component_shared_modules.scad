@@ -101,6 +101,7 @@ module pcb_hole_castellated_placeholder(pcb_dim,pin_it,pin_align) {
         translate(pin_it) difference() {
             cylinder_bev(0.5,pcb_dim.z+2*0.05,0.05,0.05,xyz_to_trans([1,1,0]*(2/2-0.5))+xyz_to_trans([10,0,0],pin_align));
             cylinder_bev_co_through(0.8/2,pcb_dim.z+2*0.05,0.01,0.01,0);
+            translate([sign(pin_it.x),0,0]*(pcb_dim.x/2-abs(pin_it.x))) cylinder_bev_co_through(0.8/2,pcb_dim.z+2*0.05,0.01,0.01,0);
         }
     }
 }
@@ -186,16 +187,16 @@ module usbc_placeholder(pcb_dim,socket_outset=1.2) {
     }
 }
 
-module usbc_wall_co(pcb_dim,wall_dist=clr_loose,wall_thk=4,wall_inset=4-w6) {
+module usbc_wall_co(pcb_dim,wall_dist=clr_pcb,wall_thk=4,wall_inset=4-w6) {
     usbc_crn_trans = xy1xy2_to_trans(list_x_to_vec([-1,1]*9/2)+list_y_to_vec([0,-3.2]));
 
     //usb c cutout
-    translate([0,pcb_dim[1]/2+wall_dist,0]) rotate([-90,0,0]) {
+    translate([0,pcb_dim.y/2+wall_dist,0]) rotate([-90,0,0]) {
         translate([0,0,-wall_dist]) cylinder_oh_bev_co_through(1,wall_thk-wall_inset,0,0,clr_component,usbc_crn_trans-outset_to_trans(1));
         
         intersection() {
             translate([0,0,-wall_dist]) cylinder_oh_bev_co_through(1,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,usbc_crn_trans-outset_to_trans(1));
-            translate(-[1,2,1]*50/2+[0,pcb_dim[2],0]) cube([50,50,50]);
+            translate(-[1,2,1]*50/2+[0,pcb_dim.z,0]) cube([50,50,50]);
         }
         
         if(wall_inset>0) translate([0,0,wall_thk]) {

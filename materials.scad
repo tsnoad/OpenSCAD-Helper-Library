@@ -40,6 +40,7 @@ module material_rubber_black() show_material("#333333") children();
 module material_pcb_black() show_material("#333333") children();
 module material_pcb_green() show_material("#357922") children();
 module material_pcb_blue() show_material("#2149D1") children();
+module material_pcb_purple() show_material("#B653B7") children();
 module material_pcb_red() show_material("#AB2A1B") children();
 
 module material_lcd() show_material("#6d7f8b") children();

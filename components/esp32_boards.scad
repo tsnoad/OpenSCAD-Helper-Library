@@ -43,7 +43,9 @@ esp32s3_devkit_pin_loc = pin_array_dil(2*22,10*2.54,attach_center);
 esp32s3_devkit_screw_trans = [];
 esp32s3_devkit_usbc_x = [-1,1]*10.8/2;
 
-esp32s3_devkit_neopixel_loc = [esp32s3_devkit_pcb_dim/2*ident_xyz(1,1,0)-[8.5,17.5]];
+esp32s3_devkit_neopixel_loc = [esp32s3_devkit_pcb_dim/2*ident_xyz(1,1,0)-[8.5,17.5,0]];
+esp32s3_devkit_boot_loc = [esp32s3_devkit_pcb_dim/2*ident_xyz(-1,1,0)-[-8.5,27.3,0]];
+esp32s3_devkit_reset_loc = [esp32s3_devkit_pcb_dim/2*ident_xyz(-1,1,0)-[-8.5,32.3,0]];
 
 esp32s3_devkit_top_component_trans = [
     xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(3,3,-esp32s3_devkit_antenna_outset,38), //esp32s3 module
@@ -70,6 +72,10 @@ module esp32s3_devkit_placeholder() {
     for(x=esp32s3_devkit_usbc_x) translate([x,0,0]) usbc_placeholder(pcb_dim);
 
     for(it=esp32s3_devkit_neopixel_loc) translate(it) led5050_placeholder(4);
+
+    for(it=concat(esp32s3_devkit_boot_loc,esp32s3_devkit_reset_loc)) translate(it) tactileswitch4x3_placeholder();
+
+    translate(pcb_dim/2*ident_xyz(0,-1,0)+castellated_module_esp32s3wroom1_pcb_dim/2*ident_xyz(0,1,0)+[0,-esp32s3_devkit_antenna_outset,0]) rotate([0,0,180]) castellated_module_esp32s3wroom1_placeholder();
 }
 
 
@@ -110,9 +116,13 @@ esp32c3_supermini_pin_loc = concat(
     [for(ixm=[-1,1])for(ip=[0:8-1])-[ixm*(7-1),8-1,0]/2*2.54+[0,(3.3-1.6)/2,0]+[0,ip,0]*2.54],
 );
 
-// esp32c3_supermini_button_loc = [];
-//[for(ix=[-1,1])for(ip=[0:7])[ix*(7/2-0.5)*2.54,(3.3-1.6)/2+(-(8/2-0.5)+ip)*2.54,0]],
-    
+esp32c3_supermini_led_loc = [
+    (esp32c3_supermini_pcb_dim/2-[3,5.5,0])*ident_xyz(-1,1,0), //red power led
+    (esp32c3_supermini_pcb_dim/2-[4.5,11.5,0])*ident_xyz(1,1,0), //blue status led GPIO1
+];
+esp32c3_supermini_boot_loc = [esp32c3_supermini_pcb_dim/2*ident_xyz(0,1,0)-[-5.4/2,8.9,0]];
+esp32c3_supermini_reset_loc = [esp32c3_supermini_pcb_dim/2*ident_xyz(0,1,0)-[5.4/2,8.9,0]];
+
 esp32c3_supermini_top_component_trans = let(crn_trans=xyz_to_trans(esp32c3_supermini_pcb_dim/2)) [
     crn_trans-outset_xxyy_to_trans(2.2,2.2,3.6,0.6), //misc components
     crn_trans-outset_xxyy_to_trans(5.3,5.3,0.4,19.6), //antenna?
@@ -130,11 +140,17 @@ module esp32c3_supermini_placeholder() {
     pcb_dim = esp32c3_supermini_pcb_dim;
     pcb_crn_r = esp32c3_supermini_pcb_crn_r;
     pin_loc = esp32c3_supermini_pin_loc;
+    castellated_pin_loc = [for(i=[0:len(pin_loc)-1]) let(it=pin_loc[i]) it*ident_xyz(0,1,0)+[sign(it.x),0,0]*pcb_dim.x/2];
 
-    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,[],concat(pin_loc,castellated_pin_loc));
     usbc_placeholder(pcb_dim);
 
     for(it=pin_loc) pcb_hole_castellated_placeholder(pcb_dim,it,ident_xyz(sign(it.x)));
+
+    for(it=concat(esp32c3_supermini_boot_loc,esp32c3_supermini_reset_loc)) translate(it) tactileswitch4x3_placeholder();
+    for(it=esp32c3_supermini_led_loc) translate(it) rotate([0,0,90]) led1005_placeholder();
+
+    translate(pcb_dim/2*ident_xyz(1,-1,0)+[-8.4,8.4,0]) rotate([0,0,45]) qfn_package_placeholder(32);
 }
 
 /*
@@ -148,8 +164,8 @@ esp32c3_superminiplus_pin_loc = concat(
     [for(ixm=[-1,1])for(ip=[0:8-1])-[ixm*(7-1),8-1,0]/2*2.54+[0,(3.3-1.6)/2,0]+[0,ip,0]*2.54],
 );
 
-// esp32c3_superminiplus_button_loc = [];
-//[for(ix=[-1,1])for(ip=[0:7])[ix*(7/2-0.5)*2.54,(3.3-1.6)/2+(-(8/2-0.5)+ip)*2.54,0]],
+esp32c3_superminiplus_boot_loc = [esp32c3_superminiplus_pcb_dim/2*ident_xyz(0,1,0)-[-6.4/2,8.4,0]];
+esp32c3_superminiplus_reset_loc = [esp32c3_superminiplus_pcb_dim/2*ident_xyz(0,1,0)-[6.4/2,8.4,0]];
     
 esp32c3_superminiplus_top_component_trans = let(crn_trans=xyz_to_trans(esp32c3_superminiplus_pcb_dim/2)) [
     crn_trans-outset_xxyy_to_trans(2.2,2.2,3.6,0.6), //misc components
@@ -168,11 +184,16 @@ module esp32c3_superminiplus_placeholder() {
     pcb_dim = esp32c3_superminiplus_pcb_dim;
     pcb_crn_r = esp32c3_superminiplus_pcb_crn_r;
     pin_loc = esp32c3_superminiplus_pin_loc;
+    castellated_pin_loc = [for(i=[0:len(pin_loc)-1]) let(it=pin_loc[i]) it*ident_xyz(0,1,0)+[sign(it.x),0,0]*pcb_dim.x/2];
 
-    material_pcb_red() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    material_pcb_red() pcb_placeholder(pcb_dim,pcb_crn_r,[],concat(pin_loc,castellated_pin_loc));
     usbc_placeholder(pcb_dim);
 
     for(it=pin_loc) pcb_hole_castellated_placeholder(pcb_dim,it,ident_xyz(sign(it.x)));
+
+    for(it=concat(esp32c3_superminiplus_boot_loc,esp32c3_superminiplus_reset_loc)) translate(it) tactileswitch4x3_placeholder();
+
+    translate(pcb_dim/2*ident_xyz(1,-1,0)+[-9,9,0]) rotate([0,0,45]) qfn_package_placeholder(32);
 }
 
 
@@ -188,8 +209,12 @@ esp32s3_supermini_pin_loc = concat(
     vec_to_array(-[0,5,0]/2,2*9)*0+pin_array_dil(2*9,6*2.54,attach_center),
 );
 
-// esp32s3_supermini_button_loc = [];
-//[for(ix=[-1,1])for(ip=[0:7])[ix*(7/2-0.5)*2.54,(3.3-1.6)/2+(-(8/2-0.5)+ip)*2.54,0]],
+esp32s3_supermini_led_loc = [
+    (esp32s3_supermini_pcb_dim/2-[2.9,1.6,0])*ident_xyz(-1,1,0), //red power led
+    (esp32s3_supermini_pcb_dim/2-[2.9,1.6,0])*ident_xyz(1,1,0), //blue status led GPIO1
+];
+esp32s3_supermini_boot_loc = [(esp32s3_supermini_pcb_dim/2-[4.7,8.5,0])*ident_xyz(1,1,0)];
+esp32s3_supermini_reset_loc = [(esp32s3_supermini_pcb_dim/2-[4.7,8.5,0])*ident_xyz(-1,1,0)];
     
 esp32s3_supermini_top_component_trans = [
     xyz_to_trans(esp32s3_supermini_pcb_dim/2)-outset_xxyy_to_trans(2.2,2.2,3.2,0.6), //misc components
@@ -214,11 +239,17 @@ module esp32s3_supermini_placeholder() {
     pcb_dim = esp32s3_supermini_pcb_dim;
     pcb_crn_r = esp32s3_supermini_pcb_crn_r;
     pin_loc = esp32s3_supermini_pin_loc;
+    castellated_pin_loc = [for(i=[0:len(pin_loc)-1]) let(it=pin_loc[i]) it*ident_xyz(0,1,0)+[sign(it.x),0,0]*pcb_dim.x/2];
 
-    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,[],concat(pin_loc,castellated_pin_loc));
     usbc_placeholder(pcb_dim);
 
     for(it=pin_loc) pcb_hole_castellated_placeholder(pcb_dim,it,ident_xyz(sign(it.x)));
+
+    for(it=concat(esp32s3_supermini_boot_loc,esp32s3_supermini_reset_loc)) translate(it) tactileswitch4x3_placeholder();
+    for(it=esp32s3_supermini_led_loc) translate(it) rotate([0,0,90]) led1005_placeholder();
+
+    translate((pcb_dim/2-[0,8.3,0])*ident_xyz(0,-1,0)) rotate([0,0,45]) qfn_package_placeholder(56,7);
 }
 
 

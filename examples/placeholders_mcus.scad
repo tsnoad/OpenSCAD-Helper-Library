@@ -46,6 +46,14 @@ viewport_translate([-1,1,0]*100+[1,-1,0]*10,200) translate($vpt) rotate($vpr) co
 // }
 
 
+
+// // viewport_translate([0,0.67,0]*60,-200+50) {
+// scale(5) {
+//     esp32c3_superminiplus_placeholder();
+//     for(it=esp32c3_superminiplus_pin_loc) translate(it+[0,0,-esp32c3_superminiplus_pcb_dim.z]) pin_header_placeholder_downwards();
+// }
+// // }
+
 viewport_translate([0,0.67,0]*60,-200+50) {
     viewport_translate([0,30,0],200) translate($vpt) rotate($vpr) color("black") linear_extrude(height=1) font_helvetica("ESP32 S3 Devkit",1,"center","center");
 
@@ -83,31 +91,3 @@ viewport_translate([1,-0.67,0]*60,-200+50) {
     for(it=esp32c3_superminiplus_pin_loc) translate(it+[0,0,-esp32c3_superminiplus_pcb_dim.z]) pin_header_placeholder_downwards();
 }
 
-
-// !union() {
-//     translate([0,0,0]*30) castellated_module_esp32s3wroom1_placeholder();
-//     translate([1,0,0]*30) castellated_module_esp32wroom32d_placeholder();
-
-//     translate([0,1,0]*30) castellated_module_neom6_placeholder();
-//     translate([1,1,0]*30) castellated_module_e22_placeholder();
-//     translate([2,1,0]*30) castellated_module_e28_placeholder();
-// }
-
-// translate([0,0,0]*40) {
-//     nodemcu_v1_placeholder();
-//     for(it=nodemcu_v1_pin_loc) translate(it+[0,0,-nodemcu_v1_pcb_dim.z]) pin_header_placeholder_downwards();
-// }
-
-// !translate([1,0,0]*40) {
-//     esp32s3_devkit_placeholder();
-//     for(it=esp32s3_devkit_pin_loc) translate(it+[0,0,-esp32s3_devkit_pcb_dim.z]) pin_header_placeholder_downwards();
-// }
-
-// translate([2,0,0]*40) {
-// }
-
-// translate([3,0,0]*40) {
-// }
-
-// translate([4,0,0]*40) {
-// }

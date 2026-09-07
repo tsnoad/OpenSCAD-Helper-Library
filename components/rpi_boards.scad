@@ -95,3 +95,18 @@ module rpi_4b_placeholder() {
     //ribbon connectors, 3.5mm jack
     material_plastic_black() for(i=[9,10,11]) let(component_crn_trans=rpi_4b_top_component_trans[i],component_z=rpi_4b_top_component_z[i]) cylinder_bev(0.2,component_z,0,0,component_crn_trans-outset_to_trans(0.2));
 }
+
+
+module rpi3_wall_co(pcb_dim,wall_dist=clr_pcb,wall_thk=4,wall_inset=4-w6) {
+    translate([pcb_dim.x/2+wall_dist,0,0]) rotate([0,0,-90]) rotate([-90,0,0]) {
+        translate([0,0,-wall_dist]) {
+            rj45_crn_trans = vec_to_array([-pcb_dim.y/2+2.3+15.9/2,0,0],4)+xyz_to_trans([15.9,13.5,0]/2,attach_bottom);
+            usb1_crn_trans = vec_to_array([-pcb_dim.y/2+2.3+15.9+4.2+13.1/2,0,0],4)+xyz_to_trans([13.1,17.1,0]/2,attach_bottom);
+            usb2_crn_trans = vec_to_array([-pcb_dim.y/2+2.3+15.9+4.2+13.1+4.9+13.1/2,0,0],4)+xyz_to_trans([13.1,17.1,0]/2,attach_bottom);
+
+            cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,rj45_crn_trans);
+            cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,usb1_crn_trans);
+            cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,usb2_crn_trans);
+        }
+    }
+}

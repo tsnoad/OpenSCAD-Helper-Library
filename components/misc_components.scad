@@ -58,3 +58,76 @@ module led5050_placeholder(pins=6) {
         cylinder_bev(1/2,0.05,0,0.05,vec_to_array(it,2)+list_x_to_vec(sign(it.x)*[-0.5,0.25]));
     }
 }
+
+/**
+ * SMD 1608 (0603) LED
+ */
+
+led1608_dim = [1.6,0.8,0.8];
+module led1608_placeholder() {
+    // material_gold() difference() {
+    //     translate(-led1608_dim/2*ident_xyz(1,1,0)) cube(led1608_dim*ident_xyz(1,1,0)+[0,0,0.3]);
+    //     for(it=list_x_to_vec([-1,1]*led1608_dim.x/2)) cylinder_bev_co_through(0.125,1,0,0,0,[it+[0,0,-0.1]]);
+    // }
+    // material_plastic_white() cylinder_bev(0.05,0.4,0,0,xyz_to_trans(led1608_dim/2-[0.2,0,0]),$fn=4);
+    // material_led_emitter() translate([0,0,0.4]) cylinder_bev(0.05,led1608_dim.z-0.4,0,0,xyz_to_trans(led1608_dim/2-[0.2,0,0]),$fn=4);
+
+    led_smd_variant_placeholder(led1608_dim,0.3);
+}
+
+led1005_dim = [1.0,0.5,0.45];
+module led1005_placeholder() {
+    led_smd_variant_placeholder(led1005_dim,0.18);
+}
+
+module led_smd_variant_placeholder(led_dim=led1608_dim,contact_hgt=0.3) {
+    material_gold() difference() {
+        translate(-led_dim/2*ident_xyz(1,1,0)) cube(led_dim*ident_xyz(1,1,0)+[0,0,contact_hgt]);
+        if(led_dim.x >= 1.6) for(it=list_x_to_vec([-1,1]*led_dim.x/2)) cylinder_bev_co_through(0.125,1,0,0,0,[it+[0,0,-0.1]]);
+    }
+    material_plastic_white() cylinder_bev(0.05,contact_hgt+0.05,0,0,xyz_to_trans(led_dim/2-[0.125*led_dim.x,0,0]),$fn=4);
+    material_led_emitter() translate([0,0,contact_hgt+0.05]) cylinder_bev(0.05,-(contact_hgt+0.05)+led_dim.z,0,0,xyz_to_trans(led_dim/2-[0.125*led_dim.x,0,0]),$fn=4);
+
+}
+
+/**
+ * QFN Package placeholder
+ */
+
+module qfn_package_placeholder(pins=32,body_size=5) {
+    pin_spacing = 0.5;
+
+    qfn_dim = [1,1,0]*body_size+[0,0,0.85];
+
+    material_plastic_black() cylinder_bev(0.1,qfn_dim.z,0,0,xyz_to_trans(qfn_dim/2)-outset_to_trans(0.1));
+
+    material_nickel() duplicate_radial_by_n(4) for(it=vec_to_array([qfn_dim.x/2,0,0],pins/4)+list_y_to_vec([for(i=[-0.5:1/((pins/4)-1):0.5]) i*((pins/4)-1)*pin_spacing])) {
+        cylinder_bev(0.05,0.2,0,0,vec_to_array(it,2)+list_y_to_vec([-1,1]*(0.25/2-0.05)));
+
+        cylinder_bev(0.2,0.05,0,0.05,vec_to_array(it,2)+list_x_to_vec([-0.2,0]));
+    }
+}
+
+/**
+ * 4x3mm tactile switch
+ */
+
+tactileswitch4x3_dim = [3.9,2.9,1.5];
+module tactileswitch4x3_placeholder() {
+    material_plastic_black() cylinder_bev(0.2,tactileswitch4x3_dim.z-0.2,0,0,xyz_to_trans(tactileswitch4x3_dim/2)-outset_to_trans(0.2));
+    material_stainless_steel() difference() {
+        translate([0,0,tactileswitch4x3_dim.z-0.2]) cylinder_bev(0.2,0.2,0,0,xyz_to_trans(tactileswitch4x3_dim/2)-outset_to_trans(0.2));
+        cylinder_bev_co_through(1.8/2,tactileswitch4x3_dim.z,0,0.05,0.1);
+    }
+    material_plastic_black() cylinder_bev(1.8/2,2,0,0.1);
+
+    pin_loc = list_x_to_vec([-1,1]*tactileswitch4x3_dim.x/2);
+    for(it=pin_loc) material_nickel() {
+        cylinder_bev(0.5/2,0.4,0,0,vec_to_array(it,2)+list_y_to_vec([-1,1]*(1.3/2-0.5/2)));
+    }
+
+    //solder pads
+    material_nickel() {
+        reflect_x() cylinder_bev(0.05,0.05,0,0.05,vec_to_array([2,0,0],4)+xyz_to_trans([1,2,0]/2)-outset_to_trans(0.05));
+    }
+}

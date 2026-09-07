@@ -1,5 +1,6 @@
+castellated_module_esp32s3wroom1_pcb_dim = [18,25.5,0.8];
 module castellated_module_esp32s3wroom1_placeholder() {
-    pcb_dim = [18,25.5,0.8];
+    pcb_dim = castellated_module_esp32s3wroom1_pcb_dim;
 
     castellated_module_pcb_placeholder(
         pcb_dim,

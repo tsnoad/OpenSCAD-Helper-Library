@@ -103,3 +103,26 @@ module ttp223_placeholder() {
         linear_extrude(height=0.1) font_comfortaa_bold("TOUCH",ttp223_pcb_dim.x/55,"center","center");
     }
 }
+
+/**
+ * INA226 Voltage/current sensor module
+ */
+
+ina226_pcb_dim = [18.9,20.8,1.4];
+ina226_pcb_crn_r = 0;
+ina226_pin_loc = concat(
+    vec_to_array((ina226_pcb_dim/2-[1.75,0,0])*ident_xyz(-1,0,0),8)+pin_array_row(8)*rotation_matrix(90),
+    vec_to_array((ina226_pcb_dim/2-[3,0,0])*ident_xyz(1,0,0),2)+list_y_to_vec([-1,1]*2.54),
+);
+ina226_screw_trans = vec_to_array((ina226_pcb_dim/2-[3,0,0])*ident_xyz(1,0,0),2)+list_y_to_vec([-1,1]*(ina226_pcb_dim.y/2-3));
+
+module ina226_placeholder() {
+    pcb_dim = ina226_pcb_dim;
+    pcb_crn_r = ina226_pcb_crn_r;
+    pin_loc = ina226_pin_loc;
+    screw_trans = ina226_screw_trans;
+
+    material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+}
