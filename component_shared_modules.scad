@@ -207,6 +207,43 @@ module usbc_wall_co(pcb_dim,wall_dist=clr_pcb,wall_thk=4,wall_inset=4-w6) {
     }
 }
 
+
+module usbmicro_placeholder(pcb_dim,socket_outset=0.4) {
+    usbmicro_dim = [7.5,2.4,0];
+    usbmicro_crn_r = 0.4;
+    usbmicro_diag_inset = 0.5;
+    usbmicro_crn_trans = concat(
+        vec_to_array([0,-usbmicro_dim.y/2,0],4)+xyz_to_trans(usbmicro_dim/2)-outset_to_trans(usbmicro_crn_r)-outset_xxyy_to_trans(0,0,0,1)*usbmicro_diag_inset,
+        vec_to_array([0,-usbmicro_crn_r,0],2)+list_x_to_vec([-1,1]*(usbmicro_dim.x/2-usbmicro_crn_r-usbmicro_diag_inset)),
+    );
+
+    usbmicro_len = 6;
+
+    translate([0,pcb_dim.y/2-usbmicro_len+socket_outset,0]) {
+        rotate([-90,0,0]) {
+            material_nickel() difference() {
+                union() {
+                    cylinder_bev(usbmicro_crn_r,usbmicro_len,0.1,0.1,usbmicro_crn_trans);
+                    translate([0,0,usbmicro_len-0.4-0.4]) cylinder_bev(usbmicro_crn_r+0.4,0.4+0.4,0.4,0.1,usbmicro_crn_trans);
+
+                    // #cylinder_bev(0.1,usbmicro_len-2.6,0.1,0.1,usbmicro_crn_trans-outset_xxyy_to_trans(0.1,0.1,0,0));
+                }
+                cylinder_bev_co_through(max(usbmicro_crn_r-0.4,0.01),usbmicro_len,0.1,0.1+0.4,0,usbmicro_crn_trans);
+            }
+            material_plastic_black() {
+                cylinder_bev(max(usbmicro_crn_r-0.4,0.01),1,0,0,usbmicro_crn_trans);
+                translate([0,0,1]) cylinder_bev_stud(0.4,-1+usbmicro_len,0.2,0.2,vec_to_array([0,-usbmicro_dim.y/2,0],4)+xyz_to_trans([4,1.2,0]/2)-outset_to_trans(0.4));
+            }
+        }
+
+        // material_nickel() reflect_x() translate([8.65/2,0,0]+[0,0,-pcb_dim.z]+[0,0,-0.05]) {
+        //     translate([0,1.1/2,0]) cylinder_bev(0.6,pcb_dim.z+2*0.05,0.05,0.05,list_y_to_vec([-1,1]*1.1/2));
+        //     translate([0,1.1/2+4.2,0]) cylinder_bev(0.6,pcb_dim.z+2*0.05,0.05,0.05,list_y_to_vec([-1,1]*0.8/2));
+        // }
+    }
+}
+
+
 module usbc_module_intersect(pcb_dim,wall_dist=clr_pcb) {
     intersection() {
         children();

@@ -18,6 +18,7 @@ include <../materials.scad>;
 // list_materials = true;
 
 include <../components/esp32_boards.scad>;
+include <../components/arduino_boards.scad>;
 include <../components/sensors.scad>;
 include <../components/power_modules.scad>;
 include <../components/motors.scad>;
@@ -53,6 +54,13 @@ viewport_translate([-1,1,0]*100+[1,-1,0]*10,200) translate($vpt) rotate($vpr) co
 //     for(it=esp32c3_superminiplus_pin_loc) translate(it+[0,0,-esp32c3_superminiplus_pcb_dim.z]) pin_header_placeholder_downwards();
 // }
 // // }
+
+viewport_translate([-1,0.67,0]*60,-200+50) {
+    viewport_translate([0,30,0],200) translate($vpt) rotate($vpr) color("black") linear_extrude(height=1) font_helvetica("Arduino Pro Micro",1,"center","center");
+
+    arduino_pro_micro_placeholder();
+    for(it=arduino_pro_micro_pin_loc) translate(it+[0,0,-arduino_pro_micro_pcb_dim.z]) pin_header_placeholder_downwards();
+}
 
 viewport_translate([0,0.67,0]*60,-200+50) {
     viewport_translate([0,30,0],200) translate($vpt) rotate($vpr) color("black") linear_extrude(height=1) font_helvetica("ESP32 S3 Devkit",1,"center","center");

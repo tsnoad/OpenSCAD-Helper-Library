@@ -6,6 +6,12 @@ nodemcu_v1_pcb_crn_r = 2;
 nodemcu_v1_pin_loc = pin_array_dil(30,9*2.54,attach_center);
 nodemcu_v1_screw_trans = xyz_to_trans([21,43.5,0]/2);
 
+nodemcu_v1_led_loc = [
+    (nodemcu_v1_pcb_dim/2-[8.9,17.9,0])*ident_xyz(1,1,0), //blue led
+];
+nodemcu_v1_boot_loc = [(nodemcu_v1_pcb_dim/2-[7,3.6,0])*ident_xyz(-1,1,0)];
+nodemcu_v1_reset_loc = [(nodemcu_v1_pcb_dim/2-[7,3.6,0])*ident_xyz(1,1,0)];
+
 nodemcu_v1_top_component_trans = let(pcb_dim=nodemcu_v1_pcb_dim,pcb_crn_trans=xyz_to_trans(pcb_dim/2)) [
     pcb_crn_trans-outset_xxyy_to_trans(5-1.5,5-1.5,-0.3,24), //esp8266 antenna/pcb
     pcb_crn_trans-outset_xxyy_to_trans(6.5,6.5,7.8,25.6), //esp8266 module
@@ -29,7 +35,28 @@ module nodemcu_v1_placeholder() {
 
     material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
     for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
-    usbc_placeholder(pcb_dim);
+    usbmicro_placeholder(pcb_dim);
+
+    for(it=nodemcu_v1_led_loc) translate(it) led1005_placeholder();
+    for(it=concat(nodemcu_v1_boot_loc,nodemcu_v1_reset_loc)) translate(it) rotate([0,0,90]) tactileswitch4x3_placeholder();
+
+    espmodule_pcb_dim = [18,23.5,0.8];
+
+    translate(pcb_dim/2*ident_xyz(0,-1,0)+espmodule_pcb_dim/2*ident_xyz(0,1,0)) rotate([0,0,180]) {
+        castellated_module_pcb_placeholder(
+            espmodule_pcb_dim,
+            castellated_module_pcb_pin_loc(
+                espmodule_pcb_dim,
+                -[0,6,0]/2,    //pin center
+                1.27, //pin spacing
+                9, //pins_n_leftright
+            ),
+            [15.8,15.8,3.2-0.8], //shield dimensions
+            -[0,6,0]/2, //shield center
+        );
+
+        translate([0,espmodule_pcb_dim.y/2-6-0.5,0]+[0,0,espmodule_pcb_dim.z]) pcb_antenna();
+    }
 }
 
 /*
