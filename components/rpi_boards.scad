@@ -84,6 +84,7 @@ module rpi_4b_placeholder() {
     pin_loc = rpi_4b_pin_loc;
 
     material_pcb_green() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
     for(it=pin_loc) translate(it) pin_header_placeholder_upwards();
 
     //sd card
@@ -100,13 +101,26 @@ module rpi_4b_placeholder() {
 module rpi3_wall_co(pcb_dim,wall_dist=clr_pcb,wall_thk=4,wall_inset=4-w6) {
     translate([pcb_dim.x/2+wall_dist,0,0]) rotate([0,0,-90]) rotate([-90,0,0]) {
         translate([0,0,-wall_dist]) {
-            rj45_crn_trans = vec_to_array([-pcb_dim.y/2+2.3+15.9/2,0,0],4)+xyz_to_trans([15.9,13.5,0]/2,attach_bottom);
-            usb1_crn_trans = vec_to_array([-pcb_dim.y/2+2.3+15.9+4.2+13.1/2,0,0],4)+xyz_to_trans([13.1,17.1,0]/2,attach_bottom);
-            usb2_crn_trans = vec_to_array([-pcb_dim.y/2+2.3+15.9+4.2+13.1+4.9+13.1/2,0,0],4)+xyz_to_trans([13.1,17.1,0]/2,attach_bottom);
+            rj45_crn_trans = vec_to_array([pcb_dim.y/2-2.3-15.9/2,0,0],4)+xyz_to_trans([15.9,13.5,0]/2,attach_bottom);
+            usb1_crn_trans = vec_to_array([pcb_dim.y/2-2.3-15.9-4.2-13.1/2,0,0],4)+xyz_to_trans([13.1,17.1,0]/2,attach_bottom);
+
+            usb2_crn_trans = vec_to_array([pcb_dim.y/2-2.3-15.9-4.2-13.1-4.9-13.1/2,0,0],4)+xyz_to_trans([13.1,17.1,0]/2,attach_bottom);
 
             cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,rj45_crn_trans);
             cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,usb1_crn_trans);
             cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,usb2_crn_trans);
+        }
+    }
+
+    translate(-[0,pcb_dim.y/2+wall_dist,0]) rotate([0,0,180]) rotate([-90,0,0]) {
+        translate([0,0,-wall_dist]) {
+            audio_crn_trans = vec_to_array(-[pcb_dim.x/2-28.5-6/2,0,0],4)+xyz_to_trans([6,20,0]/2,attach_bottom);
+            hdmi_crn_trans = vec_to_array(-[pcb_dim.x/2-28.5-6-11-15/2,0,0],4)+xyz_to_trans([15,20,0]/2,attach_bottom);
+            usbmicro_crn_trans = vec_to_array(-[pcb_dim.x/2-28.5-6-11-15-10.2-7.5/2,0,0],4)+xyz_to_trans([7.5,20,0]/2,attach_bottom);
+
+            cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,audio_crn_trans);
+            cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,hdmi_crn_trans);
+            cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,usbmicro_crn_trans);
         }
     }
 }

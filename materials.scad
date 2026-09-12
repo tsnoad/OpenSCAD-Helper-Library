@@ -32,8 +32,9 @@ module material_gold() show_material("#f5f0bf") children();
 module material_plastic_black() show_material("#333333") children();
 module material_plastic_white() show_material("#ffffff") children();
 module material_plastic_grey() show_material("#ffffff") children();
-module material_plastic_red() show_material("#ffffff") children();
+module material_plastic_red() show_material("#e2422a") children();
 module material_plastic_blue() show_material("#377db1") children();
+module material_plastic_green() show_material("#50b337") children();
 
 module material_rubber_black() show_material("#333333") children();
 

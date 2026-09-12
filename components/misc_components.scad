@@ -2,16 +2,193 @@
  * MH-FMD buzzer PCB module
  */
 
-mhfmd_buzzer_pcb_dim = [13,33.3,1.6];
-mhfmd_buzzer_pcb_crn_r = 0;
-mhfmd_buzzer_pin_loc = concat(
-    vec_to_array([0,mhfmd_buzzer_pcb_dim.y/2-5,0],3)+pin_array_row(3),
-    vec_to_array(-[0,mhfmd_buzzer_pcb_dim.y/2-7,0],2)+list_x_to_vec([-1,1]*6/2),
+buzzer_mhfmd_pcb_dim = [13,33.3,1.6];
+buzzer_mhfmd_pcb_crn_r = 0;
+buzzer_mhfmd_pin_loc = concat(
+    vec_to_array((buzzer_mhfmd_pcb_dim/2-[0,5,0])*ident_xyz(0,1,0),3)+pin_array_row(3),
+    vec_to_array((buzzer_mhfmd_pcb_dim/2-[0,7,0])*ident_xyz(0,-1,0),2)+list_x_to_vec([-1,1]*6/2),
 );
-mhfmd_buzzer_screw_trans = [[0,0,0]];
+buzzer_mhfmd_screw_trans = [[0,15.6-14.6,0]/2];
 
-mhfmd_buzzer_top_component_trans = [];
-mhfmd_buzzer_top_component_z = [];
+buzzer_mhfmd_top_component_buzzer_trans = let(pcb_crn_trans=xyz_to_trans(buzzer_mhfmd_pcb_dim/2)) [
+    vec_to_array((buzzer_mhfmd_pcb_dim/2-[0,7,0])*ident_xyz(0,-1,0),$fn)+points_reg_polygon_point($fn)*11.8/2, //buzzer
+];
+buzzer_mhfmd_top_component_buzzer_z = [
+    9.8,
+];
+
+buzzer_mhfmd_top_component_trans = let(pcb_crn_trans=xyz_to_trans(buzzer_mhfmd_pcb_dim/2)) concat(buzzer_mhfmd_top_component_buzzer_trans,[
+    pcb_crn_trans-outset_xxyy_to_trans(1.8,1.8,21.3,8.3), //misc components
+]);
+buzzer_mhfmd_top_component_z = concat(buzzer_mhfmd_top_component_buzzer_z,[
+    1,
+]);
+
+module buzzer_mhfmd_placeholder() {
+    pcb_dim = buzzer_mhfmd_pcb_dim;
+    pcb_crn_r = buzzer_mhfmd_pcb_crn_r;
+    pin_loc = buzzer_mhfmd_pin_loc;
+    screw_trans = buzzer_mhfmd_screw_trans;
+
+    material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    translate(-[0,buzzer_mhfmd_pcb_dim.y/2-7,0]) {
+        for(it=list_x_to_vec([-1,1]*6/2)) translate(it) pin_header_placeholder_upwards();
+        material_plastic_black() difference() {
+            cylinder_bev(11.8/2,9.8,0.2,0.2);
+            translate([0,0,9.8-0.5]) {
+                cylinder_bev_co_through(1.25,0.5,0.1,0.2);
+                translate([0,0,-2]) cylinder_bev_co_through(3,2);
+            }
+        }
+        material_nickel() translate([0,0,0.5]) cylinder_bev(3+0.5,9.8-0.5-1);
+    }
+}
+
+/**
+ * DS228 pushbutton
+ */
+// button_ds228_hole_r
+module button_ds228_placeholder(panel_thk=4) {
+    material_plastic_black() {
+        difference() {
+            cylinder_bev(14.6/2,2,bev_s,1);
+            cylinder_bev_co_through(9/2,2,0,bev_s);
+        }
+        cylinder_bev(9/2,6,0,0.5);
+        translate([0,0,-17]) cylinder_bev(11.7/2,17,0.5,0);
+    }
+
+    //nut
+    material_plastic_black() translate([0,0,-panel_thk]) mirror([0,0,1]) {
+        cylinder_bev(16.3/2,1.7,bev_s,bev_s);
+        cylinder_bev(0.5,5.2,bev_s,bev_s,points_reg_polygon_flat(6)*(14/2-0.5));
+    }
+
+    //terminals
+    material_nickel() reflect_x() translate([3.15-0.6/2,-1,-17]) rotate([0,90,0]) cylinder_bev(1,0.6,0,0,list_x_to_vec([0,5.7-1]));
+}
+
+/**
+ * AB6 pushbutton - round
+ */
+// button_ds228_hole_r
+// button_ds228_hole_r_flat
+module button_ab6_placeholder(panel_thk=4,bezel_hgt=6) {
+    material_plastic_black() {
+        difference() {
+            cylinder_bev(16.8/2,bezel_hgt,0.1,0.1);
+            translate([0,0,bezel_hgt]) cylinder_bev_co_blind_downwards(15.2/2+0.2,2,0,0.1);
+        }
+        translate([0,0,-17]) cylinder_bev(11.7/2,17,0.5,0);
+    }
+    
+    if($children > 0) {
+        children();
+    } else {
+        material_plastic_white() button_ab6_placeholder_actuator();
+    }
+
+    mirror([0,0,1]) {
+        material_plastic_black() {
+            intersection() {
+                cylinder_bev(15.5/2,10.5,0,15.5/2-14.8/2);
+            }
+            cylinder_bev(14.8/2,21.8,0,0.1);
+        }
+
+        //square washer, nut
+        translate([0,0,panel_thk]) {
+            material_nickel() difference() {
+                cylinder_bev(1,1,0,0,xyz_to_trans([1,1,0]*18.2/2)-outset_to_trans(1));
+            }
+            translate([0,0,1]) material_plastic_black() intersection() {
+                cylinder_bev(18.3/2,9);
+                union() {
+                    translate(-[50,50,0]/2) cube([50,50,7]);
+                    duplicate_radial_by_n(4) translate(-[7.6,0,0]/2) cube([7.6,50,9]);
+                }
+            }
+        }
+
+        //terminals
+        material_nickel() translate([0,0,21.8]) reflect_y() {
+            for(it=list_x_to_vec([-1,0,1]*5)) translate(it+[0,5.4/2+0.4/2,0]) rotate([90,0,0]) cylinder_bev(1.5,0.4,0,0,list_y_to_vec([0,8-1.6]));
+            translate([0,11.4/2+0.4/2,0]) rotate([90,0,0]) cylinder_bev(1.5,0.4,0,0,list_y_to_vec([0,8-1.6]));
+        }
+    }
+}
+
+module button_ab6_placeholder_actuator() {
+    cylinder_bev(15.2/2,9.6,0,0.2);
+}
+
+module button_ab6_placeholder_actuator_turning(bezel_hgt=8.6) rotate([0,0,135]) {
+    crn_xyz = [14.7/2-5/2,0,0];
+    material_plastic_black() {
+        cylinder_bev(15.2/2,bezel_hgt,0,0.2);
+        difference() {
+            cylinder_bev(5/2,15,0,0.2,list_x_to_vec([-1,1]*crn_xyz.x));
+            translate([0,0,15]+crn_xyz) cylinder_bev_co_blind_downwards(1,2,0,0.01);
+        }
+    }
+    material_plastic_white() cylinder_bev(1+0.5,15-0.4,0,0,[crn_xyz]);
+}
+
+module button_ab6_placeholder_actuator_estop(bezel_hgt=9.6) {
+    material_plastic_red() {
+        cylinder_bev(15.5/2,13+1,0,0);
+        translate([0,0,13]) intersection() {
+            cylinder_bev(23.4/2,3+1,0,1+0.2);
+            rotate_extrude() intersection() {
+                let(rad=segment_wid_to_radius(23.4/2,1)) translate([0,-rad+3+1]) circle(r=rad,$fn=$fn*4);
+                square([23.4/2,3+1]);
+            }
+        }
+    }
+}
+
+
+// module feature_side_button_ds228(part,operation,position=[0,0,0]) {
+//     if(part == part_body) translate(position) rotate([0,90,0]) {
+//         lip_hgt = 3;
+
+//         if(operation == operation_union_nointersect) {
+//             // cylinder_bev_stud(14.5/2+clr_close+w4,lip_hgt,lip_hgt,0);
+//             translate([0,0,-1]) round_step_area(1,1+lip_hgt,14.5/2+clr_close+bev_m+w2,4,1,2,[[0,0,0]]);
+//         }
+//         if(operation == operation_union) {
+//             translate([0,0,-4]) cylinder_bev(12.4/2+clr_close+2+(4-bev_m),4,4-bev_m,0);
+//         }
+//         if(operation == operation_difference) {
+//             translate([0,0,-4]) intersection() {
+//                 cylinder_oh_bev_co_through(12.4/2,w6,bev_s,bev_s,clr_close,[[0,0,0]],180,true);
+//                 cylinder_oh_bev_co_through(11.6/2,w6,bev_s,bev_s,clr_close,list_x_to_vec([-1,1]*5),180,true);
+//             }
+
+//             translate([0,0,lip_hgt]) cylinder_oh_bev_co_blind_downwards(14.5/2,lip_hgt+(4-w6),bev_s,bev_m,clr_close,[[0,0,0]],180,true);
+//         }
+//         if(operation == operation_placeholder) translate(-[0,0,4-w6]) {
+//             material_plastic_black() {
+//                 difference() {
+//                     cylinder_bev(14.6/2,2,bev_s,1);
+//                     cylinder_bev_co_through(9/2,2,0,bev_s);
+//                 }
+//                 cylinder_bev(9/2,6,0,0.5);
+//                 translate([0,0,-17]) cylinder_bev(11.7/2,17,0.5,0);
+//             }
+
+//             material_plastic_black() translate([0,0,-w6]) mirror([0,0,1]) {
+//                 cylinder_bev(16.3/2,1.7,bev_s,bev_s);
+//                 cylinder_bev(0.5,5.2,bev_s,bev_s,points_reg_polygon_flat(6)*(14/2-0.5));
+//             }
+
+//             material_nickel() reflect_x() translate([3.15,-1,-17-5.7]) cylinder_bev(0.3,5.7,0.1,0,list_y_to_vec([-1,1]*(2/2-0.3)));
+//         }
+//     }
+// }
+
 
 /**
  * FC-040 Silicone rubber foot/plug placeholder

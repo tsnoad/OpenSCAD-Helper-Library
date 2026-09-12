@@ -70,6 +70,33 @@ max6675_top_component_z = [
     20,
 ];
 
+module max6675_placeholder() {
+    pcb_dim = max6675_pcb_dim;
+    pcb_crn_r = max6675_pcb_crn_r;
+    pin_loc = max6675_pin_loc;
+    screw_trans = max6675_screw_trans;
+
+    material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    //kf7 barrier terminal
+    translate(-[0,max6675_pcb_dim.y/2-2.5,0]) let(terminal_dim=[7.62*2,12.1,12.5-5.7]) {
+        material_plastic_green() translate(-terminal_dim/2*ident_xyz_xy+[0,3.7,0]) {
+            cube(terminal_dim);
+            for(ix=[0,1,2]/2*(terminal_dim.x-0.7)) translate([ix,0,0]) rotate([0,90,0]) cylinder_bev(2,0.7,0,0,xyz_to_trans([terminal_dim.z+5.7,terminal_dim.y,0]/2,attach_topleft)-outset_to_trans(2));
+        }
+        for(it=list_x_to_vec([-1,1]*7.62/2)) translate(it) material_nickel() {
+            translate([0,0,-3]) let(pin_r=0.6/2) cylinder_bev(pin_r,3,pin_r/2,0);
+            translate([0,3.7,0]+[0,0,terminal_dim.z]) {
+                cylinder_bev(1,0.8,0,0,xyz_to_trans([6,7,0]/2)-outset_to_trans(1));
+                translate([0,0,0.8]) cylinder_bev(5.5/2,2,0.2,0.5);
+            }
+        }
+
+    }
+
+}
+
 /**
  * TTP223 touch sensor module
  */
@@ -124,5 +151,22 @@ module ina226_placeholder() {
 
     material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
     for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
-
 }
+
+/**
+ * INA3221 Voltage/current sensor module
+ */
+ina3221_pcb_dim = [32,38.5,1.6];
+ina3221_pcb_crn_r = 0;
+ina3221_pin_loc = concat(
+    vec_to_array((ina3221_pcb_dim/2-[1.75,17.09,0])*ident_xyz(-1,-1,0),8)+pin_array_column(8),
+);
+ina3221_screw_trans = [
+    (ina3221_pcb_dim/2-[1.5,1,0]-[1,1,0]*3.4/2)*ident_xyz(-1,-1,0),
+    (ina3221_pcb_dim/2-[8.6,1,0]-[1,1,0]*3.4/2)*ident_xyz(1,-1,0),
+    (ina3221_pcb_dim/2-[8.6,1,0]-[1,1,0]*3.4/2)*ident_xyz(1,1,0),
+
+    // ina3221_pcb_dim/2*ident_xyz(1,1,0)-[1.5,1,0]-[1,1,0]*3.4/2,
+    // ina3221_pcb_dim/2*ident_xyz(1,1,0)-[19.8,1,0]-[1,1,0]*3.4/2,
+    // ina3221_pcb_dim/2*ident_xyz(1,-1,0)-[19.8,-1.5,0]-[1,-1,0]*3.4/2,
+];
