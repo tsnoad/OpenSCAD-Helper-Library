@@ -23,6 +23,7 @@ module show_material(material_color) {
     }
 }
 
+
 module material_brass() show_material("#E1C16E") children();
 module material_nickel() show_material("#EFF4F7") children();
 module material_stainless_steel() show_material("#CBD1D8") children();
@@ -49,3 +50,14 @@ module material_lcd() show_material("#6d7f8b") children();
 module material_led_emitter() show_material("#eaea4e") children();
 
 module material_3dprint(3dprint_color) show_material(3dprint_color) children();
+
+
+module material_by_name(material_name="stainless_steel") {
+    if(material_name == "brass")           material_brass() children();
+    if(material_name == "nickel")          material_nickel() children();
+    if(material_name == "stainless_steel") material_stainless_steel() children();
+    if(material_name == "stainless_steel_black_oxide") material_stainless_steel_black_oxide() children();
+    if(material_name == "gold")            material_gold() children();
+    if(material_name == "plastic_black")   material_plastic_black() children();
+    if(material_name == "plastic_white")   material_plastic_white() children();
+}

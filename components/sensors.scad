@@ -20,7 +20,58 @@ ir_module_top_component_z = [
 ];
 
 /**
- * CJMCU-2317 MCP23017 module
+ * AHT10 temperature/humidity sensor module
+ */
+aht10_pcb_dim = [10.7,15.2,1.6];
+aht10_pcb_crn_r = 0;
+aht10_screw_trans = [(aht10_pcb_dim/2-[2.5,4.25,0])*ident_xyz(1,1,0)];
+aht10_pin_loc = vec_to_array((aht10_pcb_dim/2-[0,1.5,0])*ident_xyz(0,-1,0),4)+pin_array_row(4);
+aht10_top_component_trans = [
+    xyz_to_trans(aht10_pcb_dim/2)-outset_xxyy_to_trans(1,0.6,2.6,0.9),
+];
+aht10_top_component_z = [
+    1.6,
+];
+
+module aht10_placeholder() {
+    pcb_dim = aht10_pcb_dim;
+    pcb_crn_r = aht10_pcb_crn_r;
+    pin_loc = aht10_pin_loc;
+    screw_trans = aht10_screw_trans;
+
+    material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+}
+
+/**
+ * ENS160+AHT21 environmental sensor
+ */
+ens160aht2x_pcb_dim = [24,19.2,1.6];
+ens160aht2x_pcb_crn_r = 0;
+ens160aht2x_pin_loc = vec_to_array((ens160aht2x_pcb_dim/2-[0,1.5,0])*ident_xyz(0,-1,0),8)+pin_array_row(8);
+ens160aht2x_screw_trans = [(ens160aht2x_pcb_dim/2-[2.5,2.75,0])*ident_xyz(-1,1,0)];
+ens160aht2x_top_component_trans = [
+    xyz_to_trans(ens160aht2x_pcb_dim/2)-outset_xxyy_to_trans(0.5,3.2,3.8,3),
+];
+ens160aht2x_top_component_z = [
+    1.3,
+];
+
+module ens160aht2x_placeholder() {
+    pcb_dim = ens160aht2x_pcb_dim;
+    pcb_crn_r = ens160aht2x_pcb_crn_r;
+    pin_loc = ens160aht2x_pin_loc;
+    screw_trans = ens160aht2x_screw_trans;
+
+    material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+}
+
+/**
+ * CJMCU-2317 MCP23017 I2C io expander module
  */
 
 cjmcu_2617_pcb_dim = [23.7,26.4,1.6];
@@ -92,9 +143,7 @@ module max6675_placeholder() {
                 translate([0,0,0.8]) cylinder_bev(5.5/2,2,0.2,0.5);
             }
         }
-
     }
-
 }
 
 /**

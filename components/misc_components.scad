@@ -149,6 +149,38 @@ module button_ab6_placeholder_actuator_estop(bezel_hgt=9.6) {
     }
 }
 
+/**
+ * SS12F15 slide switch
+ */
+
+module switch_ss12f15_placeholder(actuator_len=5) {
+    flange_dim = [19.6,5.6,0.4];
+    body_dim = [10.6,5.6,5.6];
+    // body2_dim = [4.4,5.6,5.6];
+
+    screw_trans = list_x_to_vec([-1,1]*15/2);
+
+    translate([3.2/2,0,0]) material_plastic_black() intersection() {
+        translate(-[1,1,0]/2*3) cube([1,1,0]*3+[0,0,actuator_len]);
+        for(i=[-2:2]) translate([0,0,actuator_len]+[i/2.5*1.5,0,0]-[0,1,0]*10) rotate([0,135,0]) cube([2,2,2]*10);
+    }
+
+    mirror([0,0,1]) {
+        material_plastic_black() difference() {
+            union() {
+                cylinder_bev(0.5,flange_dim.z,0,0,xyz_to_trans(flange_dim/2)-outset_to_trans(0.5));
+                cylinder_bev(0.2,body_dim.z,0,0,xyz_to_trans(body_dim/2)-outset_to_trans(0.2));
+
+            }
+            for(it=screw_trans) cylinder_bev_co_through(2.2/2,0.4,0.01,0.01,0,[it]);
+            cylinder_bev_co_blind_upwards(0.2,1,0.01,0,0,xyz_to_trans([3+3.2,3,0]/2));
+        }
+
+        material_nickel() rotate([90,0,0]) for(it=list_x_to_vec([-1,0,1]*3)) translate(it+[0,0,-0.46/2]) cylinder_bev(0.8,0.46,0,0,list_y_to_vec([2,7.8-0.8]));
+    }
+
+}
+
 
 // module feature_side_button_ds228(part,operation,position=[0,0,0]) {
 //     if(part == part_body) translate(position) rotate([0,90,0]) {

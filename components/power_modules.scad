@@ -55,6 +55,31 @@ module lxlbc3_placeholder() {
 }
 
 /**
+ * IP2369 Lithium Ion fast charger module with USB-PD (2S-6S)
+ */
+bms_ip2369_pcb_dim = [28.2,37.7,1.6];
+bms_ip2369_pcb_crn_r = 0.5;
+bms_ip2369_pin_loc = let(pcb_dim=bms_ip2369_pcb_dim) concat(
+    vec_to_array((pcb_dim/2-[0,1.5,0])*ident_xyz(0,-1,0),2)+list_x_to_vec([-1,1]*16.4/2)
+);
+bms_ip2369_screw_trans = [];
+
+bms_ip2369_usbc_x = [2.1];
+
+module bms_ip2369_placeholder() {
+    pcb_dim = bms_ip2369_pcb_dim;
+    pcb_crn_r = bms_ip2369_pcb_crn_r;
+    pin_loc = bms_ip2369_pin_loc;
+    screw_trans = bms_ip2369_screw_trans;
+
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    for(x=bms_ip2369_usbc_x) translate([x,0,0]) usbc_placeholder(pcb_dim);
+}
+
+/**
  * USB PD Trigger module
  */
 usb_pd_trigger_pcb_dim = [20.3,30.1,1.6];
