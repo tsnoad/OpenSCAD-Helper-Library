@@ -1,7 +1,5 @@
 include <../common_params_and_modules.scad>;
 
-// $fn = 36;
-
 screw_thread_iso68       = 1;
 screw_thread_jisb1125    = 2;
 screw_thread_selftapping = screw_thread_jisb1125;
@@ -18,9 +16,9 @@ screw_drive_phillips = screw_drive_cross;
 
 // !thread_iso68_positive(5,3/8*25.4,25.4/32);
 
-// !union() {
-//     screw_m3_cap_torx_placeholder(8);
-// }
+// !screw_m3_torx_placeholder(8);
+
+// screw_internal_feature_cross(2,3);
 
 module screw_m3_cap_torx_placeholder(len=10) {
     d_maj = 3;
@@ -230,7 +228,7 @@ function iso4757_search(size) = let(i=search([size],iso4757_data,1,0)) assert(le
 
 module screw_head_phillips_cutout(size=0,t=1.3) screw_internal_feature_cross(size,t);
 
-module screw_internal_feature_cross(size=0,t=1.3) {
+module screw_internal_feature_cross(size=0,t=1.3,bev_top=0.4) {
     iso4757_data = iso4757_search(size);
     b = iso4757_data[1];
     e = iso4757_data[2];
@@ -265,6 +263,21 @@ module screw_internal_feature_cross(size=0,t=1.3) {
             g/2*[1,0]+5*[1,tan(90-26.5)],
             g/2*[0,0]+5*[0,tan(90-26.5)],
         ]);
+    }
+
+    top_recess_points = vec_to_array([b/2,0,0]+[(t-bev_top)*tan(beta),0,0],3)+[
+        [0,0,0],
+        [tan(90-alpha/2),1,0]*e/2,
+        [tan(90-alpha/2),1,0]*e/2+[tan(90-92/2),1,0]*5,
+    ];
+    top_recess_r = g/2+(t-bev_top)*tan(26.5);
+
+    intersection() {
+        duplicate_radial_by_n(4) {
+            cylinder_bev_co_blind_downwards(0,bev_top,0,bev_top,0,let(points=[top_recess_points[0],top_recess_points[1]]) concat(points,points*ident_xyz(1,-1,0)*rotation_matrix(-90)));
+            cylinder_bev_co_blind_downwards(0,bev_top,0,bev_top,0,let(points=[top_recess_points[1],top_recess_points[2]]) concat(points,points*ident_xyz(1,-1,0)*rotation_matrix(-90)));
+        }
+        cylinder_bev_co_blind_downwards(top_recess_r,bev_top,0,bev_top,0);
     }
 }
 
@@ -305,7 +318,10 @@ module screw_m3_torx_placeholder(len=8,head_h=2.4) rotate([0,0,rands(0,360,1)[0]
     // screw_head_button_torx(3);
     // screw_head_countersunk_iso10642();
     // screw_head_phillips_cutout(1);
-    screw_head_pan_iso14583();
+    difference() {
+        screw_head_pan_iso14583();
+        translate([0,0,2.4]) screw_internal_feature_cross(2,1.1,0.2);
+    }
 
     mirror([0,0,1]) cylinder_bev_stud(1.5,len,bev_s,0.5);
     // mirror([0,0,1]) let(d_maj=3,p=0.5,d_min=thread_iso68_d_min(d_maj,p)) {
