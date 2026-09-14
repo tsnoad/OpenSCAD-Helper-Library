@@ -24,7 +24,7 @@ lxliscv2_top_component_z = [
 ];
 
 /**
- * Mini Lithium Ion BMS with 5V output boost (1S)
+ * LX LBC3 Mini Lithium Ion BMS with 5V output boost (1S)
  */
 lxlbc3_pcb_dim = [12.2,15.8,1.0];
 lxlbc3_pcb_crn_r = 0.5;
@@ -46,12 +46,19 @@ lxlbc3_top_component_z = [
 ];
 
 module lxlbc3_placeholder() {
+    pcb_dim = lxlbc3_pcb_dim;
+    pcb_crn_r = lxlbc3_pcb_crn_r;
     pin_loc = [for(i=[0,3,4,8]) lxlbc3_pin_loc[i]];
 
-    material_pcb_black() pcb_placeholder(lxlbc3_pcb_dim,lxlbc3_pcb_crn_r,[],pin_loc);
-    usbc_placeholder(lxlbc3_pcb_dim);
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    usbc_placeholder(pcb_dim);
 
-    for(it=pin_loc) pcb_hole_placeholder(lxlbc3_pcb_dim,it);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    for(it=[
+        (pcb_dim/2-[2,10,0])*ident_xyz(-1,1,0),
+        (pcb_dim/2-[2,11.2,0])*ident_xyz(-1,1,0),
+    ]) translate(it) led1608_placeholder();
 }
 
 /**

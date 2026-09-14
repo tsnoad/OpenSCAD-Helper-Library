@@ -269,25 +269,16 @@ module led5050_placeholder(pins=6) {
 }
 
 /**
- * SMD 1608 (0603) LED
+ * SMD 1608M (0603Inch) LED
  */
-
 led1608_dim = [1.6,0.8,0.8];
-module led1608_placeholder() {
-    // material_gold() difference() {
-    //     translate(-led1608_dim/2*ident_xyz(1,1,0)) cube(led1608_dim*ident_xyz(1,1,0)+[0,0,0.3]);
-    //     for(it=list_x_to_vec([-1,1]*led1608_dim.x/2)) cylinder_bev_co_through(0.125,1,0,0,0,[it+[0,0,-0.1]]);
-    // }
-    // material_plastic_white() cylinder_bev(0.05,0.4,0,0,xyz_to_trans(led1608_dim/2-[0.2,0,0]),$fn=4);
-    // material_led_emitter() translate([0,0,0.4]) cylinder_bev(0.05,led1608_dim.z-0.4,0,0,xyz_to_trans(led1608_dim/2-[0.2,0,0]),$fn=4);
+module led1608_placeholder() led_smd_variant_placeholder(led1608_dim,0.3);
 
-    led_smd_variant_placeholder(led1608_dim,0.3);
-}
-
+/**
+ * SMD 1005M (0402Inch) LED
+ */
 led1005_dim = [1.0,0.5,0.45];
-module led1005_placeholder() {
-    led_smd_variant_placeholder(led1005_dim,0.18);
-}
+module led1005_placeholder() led_smd_variant_placeholder(led1005_dim,0.18);
 
 module led_smd_variant_placeholder(led_dim=led1608_dim,contact_hgt=0.3) {
     material_gold() difference() {
