@@ -20,6 +20,15 @@ screw_drive_phillips = screw_drive_cross;
 
 // screw_internal_feature_cross(2,3);
 
+// $fn = 36;
+
+// !union() {
+//     translate([0,0,0]*10) screw_head_cap_iso4762(3,screw_drive_hex);
+//     translate([1,0,0]*10) screw_head_pan_iso14583(3,screw_drive_hex);
+//     translate([0,1,0]*10) screw_head_countersunk_iso10642(3,screw_drive_hex);
+//     translate([1,1,0]*10) screw_head_ultralowprofile(3,screw_drive_hex);
+// }
+
 module screw_m3_cap_torx_placeholder(len=10) {
     d_maj = 3;
     p = 0.5;
@@ -43,7 +52,7 @@ module screw_placeholder(len=10,d_maj=3,p=0.5,screw_thread=screw_thread_iso68,sc
         if(screw_head == screw_head_cap) screw_head_cap_iso4762(size_metric=d_maj);
         if(screw_head == screw_head_pan) screw_head_pan_iso14583(size_metric=d_maj);
         if(screw_head == screw_head_countersunk) screw_head_countersunk_iso10642(size_metric=d_maj);
-        // if(screw_head == screw_head_ulp) screw_head_cap_iso4762(size_metric=d_maj);
+        if(screw_head == screw_head_ulp) screw_head_ultralowprofile(size_metric=d_maj);
     }
 
     if(screw_drive == screw_drive_torx) screw_head_torx_cutout();
@@ -109,23 +118,23 @@ function jisb1125_search(size) = let(i=search([size],jisb1125_data,1,0)) assert(
 //     [4,     0.7,   7,       4,      3,      2,      ],
 // ];
 
-module screw_head_cap_iso4762(size_metric=3) {
+module screw_head_cap_iso4762(size_metric=3,screw_drive=screw_drive_torx) {
     d_k = 5.5; //head diameter
     k = 3; //head height
     s = 2.5; //socket diameter
     t = 1.3; //socket depth
     v = 0.3; //top bevel
 
-    difference() {
+    // difference() {
         cylinder_bev(d_k/2,k,0.2,v);
-        translate([0,0,k]) {
-            screw_head_socket_cutout(s,t);
-            cylinder_bev_co_blind_downwards(s/2,t,0,s/2*(1/cos(30)-1)+0.1);
-        }
-    }
+        // translate([0,0,k]) {
+        //     screw_head_socket_cutout(s,t);
+        //     cylinder_bev_co_blind_downwards(s/2,t,0,s/2*(1/cos(30)-1)+0.1);
+        // }
+    // }
 }
 
-module screw_head_pan_iso14583(size_metric=3) {
+module screw_head_pan_iso14583(size_metric=3,screw_drive=screw_drive_torx) {
     rotate_extrude() let(rad=5.4/2,hgt=2.4,bev_btm=0.3,bev_top=0,top_seg_wid=0.5) {
         intersection() {
             let(top_seg_rad=segment_wid_to_radius(rad-2.82/2-bev_top,top_seg_wid)) translate([2.82/2,-top_seg_rad+hgt]) circle(r=top_seg_rad,$fn=$fn*2);
@@ -135,7 +144,7 @@ module screw_head_pan_iso14583(size_metric=3) {
     }
 }
 
-module screw_head_countersunk_iso10642(size_metric=3) {
+module screw_head_countersunk_iso10642(size_metric=3,screw_drive=screw_drive_torx) {
     d_k = 5.54; //head diameter
     k = 1.86; //head height
 
@@ -144,11 +153,41 @@ module screw_head_countersunk_iso10642(size_metric=3) {
 
     v = 0.15; //top bevel
 
-    difference() {
+    // difference() {
         mirror([0,0,1]) cylinder_bev(d_k/2,k-3/2+d_k/2,v,d_k/2);
-        screw_head_socket_cutout(s,t);
-        cylinder_bev_co_blind_downwards(s/2,t,0,s/2*(1/cos(30)-1)+0.1);
+    //     screw_head_socket_cutout(s,t);
+    //     cylinder_bev_co_blind_downwards(s/2,t,0,s/2*(1/cos(30)-1)+0.1);
+    // }
+}
+
+ultralowprofile_data = [
+  // d,     d_k,     k,      s,      t
+    [3,     6,       1.3,    1.5,    2,],
+    [4,     8,       1.5,    2,      2.5,],
+    [5,     9,       1.5,    3,      3,],
+    [6,     10,      1.5,    3,      4,],
+    [8,     13,      1.5,    4,      5,],
+];
+
+function ultralowprofile_data_search(size) = let(i=search([size],ultralowprofile_data,1,0)) assert(len(i) > 0 && i[0] != undef) ultralowprofile_data[i[0]];
+
+module screw_head_ultralowprofile(size_metric=3,screw_drive=screw_drive_torx) {
+    size_data = ultralowprofile_data_search(size_metric);
+    d_k = size_data[1];
+    k = size_data[2];
+    s = size_data[3];
+    t = size_data[4];
+
+    difference() {
+        cylinder_bev(d_k/2,k,0.2,0.2);
+        translate([0,0,k]) screw_drive_feature(size_metric,screw_drive);
     }
+}
+
+module screw_drive_feature(size_metric=3,screw_drive=screw_drive_torx) {
+    // if(screw_drive == screw_drive_torx) screw_head_torx_cutout();
+    // if(screw_drive == screw_drive_hex) screw_head_torx_cutout();
+    // if(screw_drive == screw_drive_cross) screw_internal_feature_cross();
 }
 
 module screw_head_socket_cutout(s=2.5,t=1.3) {

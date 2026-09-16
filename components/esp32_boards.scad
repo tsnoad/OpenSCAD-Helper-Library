@@ -107,29 +107,31 @@ module esp32s3_devkit_placeholder() {
 
 
 /*
- * ESP32-S3 Dev Kit
+ * ESP32-S3 DevkitC-1 ALTERNATE PATTERN
+ * This is a commonly available veriant of the ESP32-S3-DevkitC-1. It is distinct from the official Espressif version in a number of ways inlcuding pin layout. A primary distinguising feature is the 2.5mm mounting holes at each corner 
  */
-// esp32s3_devkit_pcb_dim = [28,59.4,1.6];
-// esp32s3_devkit_antenna_outset = 5;
-// esp32s3_devkit_module_dim = [28,59.4,1.6]+[0,esp32s3_devkit_antenna_outset,0];
-// esp32s3_devkit_pcb_crn_r = 0.5;
-// esp32s3_devkit_pin_loc = vec_to_array(-[0,5,0]/2,2*21)*0+pin_array_dil(2*21,10*2.54,attach_center);
-// esp32s3_devkit_screw_trans = [];
+esp32s3_devkitc_1_alt_pcb_dim = [28,59.4,1.6];
+esp32s3_devkitc_1_alt_antenna_outset = 5;
+esp32s3_devkitc_1_alt_module_dim = [28,59.4,1.6]+[0,esp32s3_devkitc_1_alt_antenna_outset,0];
+esp32s3_devkitc_1_alt_pcb_crn_r = 0.5;
+esp32s3_devkitc_1_alt_pin_loc = vec_to_array(-[0,5,0]/2,2*21)*0+pin_array_dil(2*21,10*2.54,attach_center);
+esp32s3_devkitc_1_alt_screw_trans = [];
+esp32s3_devkitc_1_alt_usbc_x = [-1,1]*10.8/2;
 
-// esp32s3_devkit_top_component_trans = [
-//     xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(3,3,-esp32s3_devkit_antenna_outset,38), //esp32s3 module
-//     xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(3,3,0,0), //misc components
-//     xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(7.5,7.5,28.6,27.3), //buttons
-//     xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(10.7,10.7,22.8,29.1), //led
-//     xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(4,4,51.6,0), //usb ports
-// ];
-// esp32s3_devkit_top_component_z = [
-//     3.4,
-//     2.8,
-//     10,
-//     10,
-//     3.2,
-// ];
+esp32s3_devkitc_1_alt_top_component_trans = let(crn_trans=xyz_to_trans(esp32s3_devkitc_1_alt_pcb_dim/2)) [
+    crn_trans-outset_xxyy_to_trans(3,3,-esp32s3_devkitc_1_alt_antenna_outset,38), //esp32s3 module
+    crn_trans-outset_xxyy_to_trans(3,3,0,0), //misc components
+    crn_trans-outset_xxyy_to_trans(7.5,7.5,28.6,27.3), //buttons
+    crn_trans-outset_xxyy_to_trans(10.7,10.7,22.8,29.1), //led
+    crn_trans-outset_xxyy_to_trans(4,4,51.6,0), //usb ports
+];
+esp32s3_devkitc_1_alt_top_component_z = [
+    3.4,
+    2.8,
+    10,
+    10,
+    3.2,
+];
 
 
 /*

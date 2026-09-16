@@ -141,3 +141,16 @@ sa818_top_component_z = [
 ];
 
 
+/**
+ * QCC3008 bluetooth audio module
+ */
+
+qcc3008_pcb_dim = [30,36,1.4];
+qcc3008_pcb_crn_r = 0.5;
+
+qcc3008_pin_loc = concat(
+    vec_to_array(qcc3008_pcb_dim/2*ident_xyz(0,1,0)+[0,-1,0],12)+pin_array_row(12),
+    vec_to_array(qcc3008_pcb_dim/2*ident_xyz(0,1,0)+[0,-1-2.54,0],12)+pin_array_row(12),
+);
+
+qcc3008_screw_trans = vec_to_array([0,-36/2+(1.5+1),0],2)+list_x_to_vec([-1,1]*25/2);
