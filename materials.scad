@@ -58,6 +58,17 @@ module material_by_name(material_name="stainless_steel") {
     if(material_name == "stainless_steel") material_stainless_steel() children();
     if(material_name == "stainless_steel_black_oxide") material_stainless_steel_black_oxide() children();
     if(material_name == "gold")            material_gold() children();
+
     if(material_name == "plastic_black")   material_plastic_black() children();
     if(material_name == "plastic_white")   material_plastic_white() children();
+    if(material_name == "plastic_grey")    material_plastic_grey() children();
+    if(material_name == "plastic_red")     material_plastic_red() children();
+    if(material_name == "plastic_blue")    material_plastic_blue() children();
+    if(material_name == "plastic_green")   material_plastic_green() children();
+
+    if(material_name == "pcb_black")   material_pcb_black() children();
+    if(material_name == "pcb_green")   material_pcb_green() children();
+    if(material_name == "pcb_blue")    material_pcb_blue() children();
+    if(material_name == "pcb_purple")  material_pcb_purple() children();
+    if(material_name == "pcb_red")     material_pcb_red() children();
 }

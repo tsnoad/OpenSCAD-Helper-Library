@@ -5,15 +5,15 @@ clr_component_z = 0.4;
 function pin_dupont_header_co_crn_trans(pin_loc=[0,0,0]) = vec_to_array(pin_loc,4)+xyz_to_trans([1,1,0]*2.54/2);
 function pin_jstxh_header_co_crn_trans(pin_loc=[0,0,0],rotate=0) = vec_to_array(pin_loc,4)+outset_xxyy_to_trans(2,3.7,2.5,2.5)*rotation_matrix(rotate);
 
-    // //lets just pretend that JST-XH is 2.54mm pitch
-    // hull() for(ix=[min(pins_x),max(pins_x)]*2.54+[-1,1]*2.5) {
-    //     for(iy=[2,-5.7+2]) {
-    //         translate([ix,iy,-0.01]) {
-    //             cylinder(r=(co?clr:0.01),h=6.9+(co?10:0));
-    //         }
-    //     }
-    // }
-
+pin_array_attach_center      = ident_xyz(  0,  0, 0);
+pin_array_attach_topright    = ident_xyz( -1,  1, 0);
+pin_array_attach_top         = ident_xyz(  0,  1, 0);
+pin_array_attach_topleft     = ident_xyz(  1,  1, 0);
+pin_array_attach_left        = ident_xyz(  1,  0, 0);
+pin_array_attach_bottomleft  = ident_xyz(  1, -1, 0);
+pin_array_attach_bottom      = ident_xyz(  0, -1, 0);
+pin_array_attach_bottomright = ident_xyz( -1, -1, 0);
+pin_array_attach_right       = ident_xyz( -1,  0, 0);
 
 function pin_array(num_pins_x=4,num_pins_y=2,attach_ident=attach_center) = let(
     row_wid = (num_pins_x-1)*2.54,
@@ -21,6 +21,14 @@ function pin_array(num_pins_x=4,num_pins_y=2,attach_ident=attach_center) = let(
 ) concat(
     [for(x=[0:num_pins_x-1]) for(y=[0:num_pins_y-1]) [row_wid,0,0]/2*attach_ident*0+[-row_wid,-row_hgt,0]/2+[x,y,0]*2.54],
 );
+
+// function pin_array(num_pins_x=4,num_pins_y=2,attach_ident=attach_center) = let(
+//     row_wid = (num_pins_x-1)*2.54,
+//     row_hgt = (num_pins_y-1)*2.54,
+// ) concat(
+//     [for(x=[0:num_pins_x-1]) for(y=[0:num_pins_y-1]) [row_wid,row_hgt,0]/2*attach_ident-[row_wid,row_hgt,0]/2*0+[x,y,0]*2.54],
+// );
+
 
 function pin_array_row(num_pins=8,attach_ident=attach_center) = let(
     row_wid = (num_pins-1)*2.54,
@@ -108,41 +116,41 @@ module pcb_hole_castellated_placeholder(pcb_dim,pin_it,pin_align) {
     }
 }
 
-module pin_header_placeholder() {
+module pin_header_placeholder(header_material_name="plastic_black") {
     header_hgt = 2.5;
 
-    material_plastic_black() cylinder_bev(clr_loose,header_hgt,0,clr_loose,xyz_to_trans([1,1,0]*2.54/2)-outset_to_trans(clr_loose));
+    material_by_name(header_material_name) cylinder_bev(0.4,header_hgt,0.2,0.2,xyz_to_trans([1,1,0]*2.54/2)-outset_to_trans(0.4),$fn=4);
 
-    pin_r = 0.6/2;
-    material_nickel() translate([0,0,-3]) cylinder_bev(pin_r,11,pin_r/2,pin_r/2);
+    pin_r = 0.65/2/cos(45);
+    material_nickel() translate([0,0,-3]) rotate([0,0,45]) cylinder_bev(pin_r,3+header_hgt+6,pin_r/2,pin_r/2,$fn=4);
 
     translate([0,0,header_hgt]) children();
 }
 
-module pin_header_placeholder_upwards() {
-    pin_header_placeholder() children();
+module pin_header_placeholder_upwards(header_material_name="plastic_black") {
+    pin_header_placeholder(header_material_name) children();
 }
 
-module pin_header_placeholder_downwards() {
-    mirror([0,0,1]) pin_header_placeholder() children();
+module pin_header_placeholder_downwards(header_material_name="plastic_black") {
+    mirror([0,0,1]) pin_header_placeholder(header_material_name) children();
 }
 
-module pin_header_right_angle_placeholder(second_row=false) {
+module pin_header_right_angle_placeholder(second_row=false,header_material_name="plastic_black") {
     header_hgt = 2.5;
 
-    material_plastic_black() cylinder_bev(clr_loose,header_hgt,0,clr_loose,xyz_to_trans([1,1,0]*2.54/2)-outset_to_trans(clr_loose));
+    material_by_name(header_material_name) cylinder_bev(0.4,header_hgt,0.2,0.2,xyz_to_trans([1,1,0]*2.54/2)-outset_to_trans(0.4),$fn=4);
 
-    pin_r = 0.6/2;
-    let(radius=1,angle=90) {
-        material_nickel() translate([0,0,-3]) cylinder_bev(pin_r,3+(4+(second_row?2.54:0)-radius),pin_r/2,0);
+    pin_r = 0.65/2/cos(45);
+    let(radius=pin_r+0.25,angle=90) {
+        material_nickel() translate([0,0,-3]) rotate([0,0,45]) cylinder_bev(pin_r,3+(4+(second_row?2.54:0)-radius),pin_r/2,0,$fn=4);
 
         translate([0,0,4+(second_row?2.54:0)-radius]) rotate([0,0,-90]) translate([-1,0,0]*(radius+pin_r)) {
             material_nickel() rotate([90,0,0]) rotate_extrude(angle=angle) translate([radius+pin_r,0]) {
-                circle(r=pin_r);
+                rotate([0,0,45]) circle(r=pin_r,$fn=4);
             }
 
             rotate([0,-angle,0]) translate([1,0,0]*(radius+pin_r)) {
-                material_nickel() cylinder_bev(pin_r,(second_row?2.54:0)+7.2-radius,0,pin_r/2);
+                material_nickel() rotate([0,0,45]) cylinder_bev(pin_r,-radius+(second_row?2.54:0)+7.2,0,pin_r/2,$fn=4);
 
                 translate([0,0,(second_row?2.54:0)]) children();
             }
@@ -150,12 +158,12 @@ module pin_header_right_angle_placeholder(second_row=false) {
     }
 }
 
-module pin_header_right_angle_placeholder_upwards() {
-    pin_header_right_angle_placeholder() children();
+module pin_header_right_angle_placeholder_upwards(header_material_name="plastic_black") {
+    pin_header_right_angle_placeholder(header_material_name) children();
 }
 
-module pin_header_right_angle_placeholder_downwards() {
-    mirror([0,0,1]) pin_header_right_angle_placeholder() children();
+module pin_header_right_angle_placeholder_downwards(header_material_name="plastic_black") {
+    mirror([0,0,1]) pin_header_right_angle_placeholder(header_material_name) children();
 }
 
 module dupont_header_placeholder() {

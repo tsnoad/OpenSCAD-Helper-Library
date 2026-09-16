@@ -154,3 +154,40 @@ qcc3008_pin_loc = concat(
 );
 
 qcc3008_screw_trans = vec_to_array([0,-36/2+(1.5+1),0],2)+list_x_to_vec([-1,1]*25/2);
+
+module qcc3008_placeholder() {
+    pcb_dim = qcc3008_pcb_dim;
+    pcb_crn_r = qcc3008_pcb_crn_r;
+    pin_loc = qcc3008_pin_loc;
+    screw_trans = qcc3008_screw_trans;
+
+    material_pcb_green() difference() {
+        pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+        translate(-[16,0,10]/2-[0,20-7+pcb_dim.y/2,0]) cube([16,20,10]);
+    }
+
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    for(it=[
+        (pcb_dim/2-[4.3,19.2,0])*ident_xyz(1,1,0),
+        (pcb_dim/2-[4.3,20.4,0])*ident_xyz(1,1,0),
+    ]) translate(it) led1608_placeholder();
+
+    let(submodule_pcb_dim=[13,28.5,0.8]) translate([0,-pcb_dim.y/2+submodule_pcb_dim.y/2]) rotate([0,0,180]) {
+        castellated_module_pcb_placeholder(
+            submodule_pcb_dim,
+            castellated_module_pcb_pin_loc(
+                submodule_pcb_dim,
+                -[0,6,0]/2,    //pin center
+                1.27, //pin spacing
+                16, //pins_n_leftright
+                8, //pins_n_bottom
+
+            ),
+            [0,0,0], //shield dimensions
+            [0,0,0], //shield center
+            "pcb_blue",
+        );
+        translate((submodule_pcb_dim/2-[0,16.6,0])*ident_xyz(0,1,2)) rotate([0,0,45]) qfn_package_placeholder(56,8);
+    }
+}

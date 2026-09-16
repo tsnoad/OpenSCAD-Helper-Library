@@ -142,10 +142,11 @@ function castellated_module_pcb_pin_loc(
 module castellated_module_pcb_placeholder(
     pcb_dim = [18,25.5,0.8],
     pin_loc = [],
-    shield_dim = [15.8,17.6,3.5-0.8],
+    shield_dim = [0,0,0],
     shield_center = [0,0,0],
+    pcb_material_name = "pcb_black",
 ) {
-    material_pcb_black() difference() {
+    material_by_name(pcb_material_name) difference() {
         cylinder_bev(0.1,pcb_dim.z,0,0,xyz_to_trans(pcb_dim/2)-outset_to_trans(0.1));
         for(it=pin_loc) cylinder_bev_co_through(0.6/2+0.05,pcb_dim.z,0.01,0.01,0,[it]);
     }
@@ -158,9 +159,11 @@ module castellated_module_pcb_placeholder(
         cylinder_bev(0.1+0.05,pcb_dim.z+2*0.05,0.05,0.05,xyz_to_trans(pcb_dim/2)-outset_to_trans(0.1));
     }
 
-    shield_crn_trans = vec_to_array(shield_center,4)+xyz_to_trans(shield_dim/2);
+    if(shield_dim.x > 0) {
+        shield_crn_trans = vec_to_array(shield_center,4)+xyz_to_trans(shield_dim/2);
 
-    material_stainless_steel() translate([0,0,pcb_dim.z]) cylinder_bev_stud(0.1,-pcb_dim.z+shield_dim.z,0.1,0.1,shield_crn_trans-outset_to_trans(0.1));
+        material_stainless_steel() translate([0,0,pcb_dim.z]) cylinder_bev_stud(0.1,-pcb_dim.z+shield_dim.z,0.1,0.1,shield_crn_trans-outset_to_trans(0.1));
+    }
 
     // material_stainless_steel() translate([0,0,pcb_dim.z]) difference() {
     //     union() {

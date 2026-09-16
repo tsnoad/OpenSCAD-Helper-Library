@@ -370,6 +370,30 @@ module nut_m3(nut_hgt=2.2) {
     translate([0,0,nut_hgt]) children();
 }
 
+module nut_generic_placeholder(d_maj,p,nut_wid_flats,nut_hgt,material_name="stainless_steel") {
+    nut_crn_r = 0.2;
+    nut_wid_points = nut_wid_flats/cos(30);
+
+    material_by_name(material_name) difference() {
+        intersection() {
+            cylinder_bev(nut_crn_r,nut_hgt,0,0,points_reg_polygon_flat(6)*(nut_wid_flats/2-nut_crn_r));
+            rotate_extrude() polygon([
+                [0,0],
+                [nut_wid_flats/2-0.2,0],
+                [nut_wid_points/2,(nut_wid_points/2-(nut_wid_flats/2-0.2))*tan(30)],
+                [nut_wid_points/2,nut_hgt-(nut_wid_points/2-(nut_wid_flats/2-0.2))*tan(30)],
+                [nut_wid_flats/2-0.2,nut_hgt],
+                [0,nut_hgt],
+            ]);
+        }
+        cylinder_bev_co_through(d_maj/2,nut_hgt,0.2,0.2);
+        // let(d_min=thread_iso68_d_min(d_maj,p)) {
+        //     thread_iso68_positive(nut_hgt,d_maj,p);
+        //     cylinder_bev_co_through(d_min/2,nut_hgt,0.2+(d_maj-d_min)/2,0.2+(d_maj-d_min)/2,$fn=16*2);
+        // }
+    }
+}
+
 /**
  * ISO 7089 Washer
  */

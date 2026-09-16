@@ -331,3 +331,57 @@ module tactileswitch4x3_placeholder() {
         reflect_x() cylinder_bev(0.05,0.05,0,0.05,vec_to_array([2,0,0],4)+xyz_to_trans([1,2,0]/2)-outset_to_trans(0.05));
     }
 }
+
+/**
+ * Belt clip for Baofeng UV-5R
+ */
+beltclip_uv5r_screw_trans = vec_to_array([0,0,0],2)+list_x_to_vec([-1,1]*25.4/2);
+
+module beltclip_uv5r_placeholder() rotate([0,0,180]) {
+    material_stainless_steel_black_oxide() difference() {
+        cylinder_bev(2,0.8,0,0,xyz_to_trans([32,10,0]/2)-outset_to_trans(2));
+        for(it=beltclip_uv5r_screw_trans) cylinder_bev_co_through(2.4/2,0.8,0.01,0.01,0,[it]);
+    }
+
+    material_nickel() translate([-20/2,3.8,4.6]) rotate([0,90,0]) cylinder_bev(2/2,20,0.1,0.1);
+
+    translate([0,3.8,4.6]) rotate([0,0,0]) material_plastic_black() difference() {
+        union() {
+            translate([0,0,1]) {
+                cylinder_bev(2,3.5,0.2,1,xyz_to_trans([20.5,53.2-1,0]/2,attach_top)-outset_to_trans(2));
+                translate([0,53.2,0]) let(ogive_crn_r=2,ogive_chord_len_half=20.5/2-ogive_crn_r,ogive_wid=1,ogive_rad=segment_wid_to_radius(ogive_chord_len_half,ogive_wid),ogive_a=asin(ogive_chord_len_half/ogive_rad)) {
+                    translate([0,-ogive_rad-ogive_crn_r,0]) cylinder_arc_intersect(ogive_rad+ogive_crn_r,0,3.5,2*ogive_a) cylinder_bev(ogive_rad+ogive_crn_r,3.5,0.2,1);
+                }
+            }
+            rotate([-15,0,0]) translate([0,0,1]) mirror([0,1,0]) {
+                cylinder_bev(2,3.5,0.2,1,xyz_to_trans([20.5,16-1,0]/2,attach_top)-outset_to_trans(2));
+                translate([0,16,0]) let(ogive_crn_r=2,ogive_chord_len_half=20.5/2-ogive_crn_r,ogive_wid=1,ogive_rad=segment_wid_to_radius(ogive_chord_len_half,ogive_wid),ogive_a=asin(ogive_chord_len_half/ogive_rad)) intersection() {
+                    translate([0,-ogive_rad-ogive_crn_r,0]) cylinder_arc_intersect(ogive_rad+ogive_crn_r,0,3.5,2*ogive_a) cylinder_bev(ogive_rad+ogive_crn_r,3.5,0.2,1);
+                    translate(-[1,0,0]*50+[0,-16,0]) cube([2,2,2]*50);
+                }
+            }
+
+            translate([-20.5/2,0,0]) rotate([0,90,0]) {
+                cylinder_bev(3.4,20.5,0.2,0.2);
+
+                intersection() {
+                    translate([0,0,(20.5-14.4)/2]) cylinder_bev(3.4+2,14.4,0.2,0.2);
+                    translate(-[2,1,0]*50-[3,0,0]) cube([2,2,2]*50);
+                }
+            }
+
+            for(iy=[-1,1]) rotate([(iy<0?-15:0),0,0]) mirror([0,(iy<0?0:1),0]) {
+                let(round_r0=1,round_r1=3.4,step_h0=3.5/2,step_h1=step_h0+1+round_r1,step_l_in=5) translate([-20.5/2,0,3.5/2+1]) rotate([0,90,0]) intersection() {
+                    round_step_center_h1_child(step_h0,step_h1,step_l_in,round_r0,round_r1) round_step_3d(step_h0,step_h1,step_l_in,round_r0,round_r1,20.5,0.2,0.2);
+                    translate(-[0,2,0]*50) cube([2,2,2]*50);
+                }
+            }
+        }
+        translate([-20.5/2,0,0]) rotate([0,90,0]) {
+            cylinder_bev_co_through(2/2,20.5,0.2,0.2);
+        }
+        reflect_x() translate([-20.5/2,0,0]) rotate([0,90,0]) {
+            cylinder_bev_co_blind_upwards(2/2,(20.5-14.4)/2,0.2,0.2,0,[[0,0,0],[-1,tan(15),0],[-1,-tan(15),0]]*10);
+        }
+    }
+}
