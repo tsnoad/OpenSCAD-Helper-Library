@@ -344,8 +344,8 @@ module screw_m3_torx_placeholder(len=8,head_h=2.4) rotate([0,0,rands(0,360,1)[0]
  */
 
 // module nut_iso4032(thread_d,) 
-module nut_m3(nut_hgt=2.2) {
-    rotate([0,0,rands(0,360,1)[0]]) difference() {
+module nut_m3(nut_hgt=2.2,material_name="stainless_steel") {
+    rotate([0,0,rands(0,360,1)[0]]) material_by_name(material_name) difference() {
         nut_crn_r = 0.2;
         nut_flat_r = 5.5/2;
         nut_point_r = 5.5/2/cos(30);
@@ -398,11 +398,11 @@ module nut_generic_placeholder(d_maj,p,nut_wid_flats,nut_hgt,material_name="stai
  * ISO 7089 Washer
  */
 
-module washer_m3(washer_hgt=0.5) {
+module washer_m3(washer_hgt=0.5,material_name="stainless_steel") {
     outer_r = 7/2;
     inner_r = 3.2/2;
 
-    rotate([0,0,rands(0,360,1)[0]]) translate([inner_r-3/2,0,0]) difference() {
+    material_by_name(material_name) rotate([0,0,rands(0,360,1)[0]]) translate([inner_r-3/2,0,0]) difference() {
         cylinder_bev(outer_r,washer_hgt,0.1,0.1);
         cylinder_bev_co_through(inner_r,washer_hgt,0.1,0.1);
     }

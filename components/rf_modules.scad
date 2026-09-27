@@ -99,6 +99,29 @@ gy_gps_v3_pin_loc = vec_to_array(gy_gps_v3_pcb_dim/2*ident_xyz(1,0,0)-[1.75,0,0]
 gy_gps_v3_top_component_trans = [];
 gy_gps_v3_top_component_z = [];
 
+/**
+ * ATGM336H GNSS Module
+ */
+atgm336h_pcb_dim = [15.9,13.4,1.6];
+atgm336h_pcb_crn_r = 0;
+atgm336h_pin_loc = vec_to_array((atgm336h_pcb_dim/2-[1.5,0,0])*ident_xyz(-1,0,0),5)+pin_array_column(5);
+atgm336h_screw_trans = [];
+atgm336h_top_component_trans = let(pcb_dim=atgm336h_pcb_dim,pcb_crn_trans=xyz_to_trans(pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(4.1-1,0.8,1.2,1.2), //gnss submodule
+];
+atgm336h_top_component_z = [
+    2.2,
+];
+
+module atgm336h_placeholder() {
+    pcb_dim = atgm336h_pcb_dim;
+    pcb_crn_r = atgm336h_pcb_crn_r;
+    pin_loc = atgm336h_pin_loc;
+    screw_trans = atgm336h_screw_trans;
+
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+}
 
 /**
  * Seeed Studio Xaio Halow Module

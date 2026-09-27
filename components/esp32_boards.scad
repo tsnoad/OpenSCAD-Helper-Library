@@ -3,7 +3,7 @@
  */
 nodemcu_v1_pcb_dim = [25.9,48,1.6];
 nodemcu_v1_pcb_crn_r = 2;
-nodemcu_v1_pin_loc = pin_array_dil(30,9*2.54,attach_center);
+nodemcu_v1_pin_loc = pin_array_dil(30,9*2.54,attach_center)*ident_xyz(1,-1,0);
 nodemcu_v1_screw_trans = xyz_to_trans([21,43.5,0]/2);
 
 nodemcu_v1_led_loc = [
@@ -23,7 +23,7 @@ nodemcu_v1_top_component_z = [
     0.8,
     3,
     2.0,
-    10,
+    2,
     3.2,
 ];
 
@@ -108,7 +108,7 @@ module esp32s3_devkit_placeholder() {
 
 /*
  * ESP32-S3 DevkitC-1 ALTERNATE PATTERN
- * This is a commonly available veriant of the ESP32-S3-DevkitC-1. It is distinct from the official Espressif version in a number of ways inlcuding pin layout. A primary distinguising feature is the 2.5mm mounting holes at each corner 
+ * This is a commonly available veriant of the ESP32-S3-DevkitC-1. It is distinct from the official Espressif version in a number of ways including pin layout. A primary distinguising feature is the 2.5mm mounting holes at each corner 
  */
 esp32s3_devkitc_1_alt_pcb_dim = [28,59.4,1.6];
 esp32s3_devkitc_1_alt_antenna_outset = 5;
@@ -149,8 +149,8 @@ esp32c3_supermini_led_loc = [
     (esp32c3_supermini_pcb_dim/2-[3,5.5,0])*ident_xyz(-1,1,0), //red power led
     (esp32c3_supermini_pcb_dim/2-[4.5,11.5,0])*ident_xyz(1,1,0), //blue status led GPIO1
 ];
-esp32c3_supermini_boot_loc = [esp32c3_supermini_pcb_dim/2*ident_xyz(0,1,0)-[-5.4/2,8.9,0]];
-esp32c3_supermini_reset_loc = [esp32c3_supermini_pcb_dim/2*ident_xyz(0,1,0)-[5.4/2,8.9,0]];
+esp32c3_supermini_boot_loc = [esp32c3_supermini_pcb_dim/2*ident_xyz(0,1,0)-[5.4/2,8.9,0]];
+esp32c3_supermini_reset_loc = [esp32c3_supermini_pcb_dim/2*ident_xyz(0,1,0)-[-5.4/2,8.9,0]];
 
 esp32c3_supermini_top_component_trans = let(crn_trans=xyz_to_trans(esp32c3_supermini_pcb_dim/2)) [
     crn_trans-outset_xxyy_to_trans(2.2,2.2,3.6,0.6), //misc components
@@ -193,18 +193,23 @@ esp32c3_superminiplus_pin_loc = concat(
     [for(ixm=[-1,1])for(ip=[0:8-1])-[ixm*(7-1),8-1,0]/2*2.54+[0,(3.3-1.6)/2,0]+[0,ip,0]*2.54],
 );
 
+esp32c3_superminiplus_led_loc = concat(
+    esp32c3_supermini_led_loc,
+);
 esp32c3_superminiplus_boot_loc = [esp32c3_superminiplus_pcb_dim/2*ident_xyz(0,1,0)-[-6.4/2,8.4,0]];
 esp32c3_superminiplus_reset_loc = [esp32c3_superminiplus_pcb_dim/2*ident_xyz(0,1,0)-[6.4/2,8.4,0]];
     
 esp32c3_superminiplus_top_component_trans = let(crn_trans=xyz_to_trans(esp32c3_superminiplus_pcb_dim/2)) [
     crn_trans-outset_xxyy_to_trans(2.2,2.2,3.6,0.6), //misc components
-    crn_trans-outset_xxyy_to_trans(5.3,5.3,0.4,19.6), //antenna?
+    crn_trans-outset_xxyy_to_trans(3.7-1,7.4-1,0.4,19.6), //antenna (C3)
+    crn_trans-outset_xxyy_to_trans(11.7,0.8,-4-clr_pcb,18.5), //ipex connector and cable
     crn_trans-outset_xxyy_to_trans(3.5-1,3.5-1,12.4,7.2), //buttons
     crn_trans-outset_xxyy_to_trans(3.7-1,3.7-1,15.5-2,0), //usb port
 ];
 esp32c3_superminiplus_top_component_z = [
     1.0,
     1.0,
+    2.4,
     2.8,
     3.2,
 ];

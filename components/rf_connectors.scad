@@ -1,3 +1,5 @@
+sma_connector_hole_r = 25.4*(1/4)/2;
+
 module sma_connector(panel_hgt=10,inset_body=0,placeholder=false) {
     stem_r = 25.4/4/2;
 

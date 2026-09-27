@@ -49,7 +49,11 @@ module buzzer_mhfmd_placeholder() {
 /**
  * DS228 pushbutton
  */
-// button_ds228_hole_r
+
+button_ds228_hole_r = 25.4*(1/2)/2;
+button_ds228_hole_r_flat = 11.3/2;
+button_ds228_bezel_r = 15/2;
+
 module button_ds228_placeholder(panel_thk=4) {
     material_plastic_black() {
         difference() {
@@ -73,12 +77,15 @@ module button_ds228_placeholder(panel_thk=4) {
 /**
  * AB6 pushbutton - round
  */
-// button_ds228_hole_r
-// button_ds228_hole_r_flat
+
+button_ab6_hole_r = 15.5/2;
+button_ab6_hole_r_flat = 14.8/2;
+button_ab6_bezel_r = 17.8/2;
+
 module button_ab6_placeholder(panel_thk=4,bezel_hgt=6) {
     material_plastic_black() {
         difference() {
-            cylinder_bev(16.8/2,bezel_hgt,0.1,0.1);
+            cylinder_bev(button_ab6_bezel_r,bezel_hgt,0.1,0.1);
             translate([0,0,bezel_hgt]) cylinder_bev_co_blind_downwards(15.2/2+0.2,2,0,0.1);
         }
         translate([0,0,-17]) cylinder_bev(11.7/2,17,0.5,0);
@@ -93,9 +100,10 @@ module button_ab6_placeholder(panel_thk=4,bezel_hgt=6) {
     mirror([0,0,1]) {
         material_plastic_black() {
             intersection() {
-                cylinder_bev(15.5/2,10.5,0,15.5/2-14.8/2);
+                cylinder_bev(button_ab6_hole_r,10.5,0,button_ab6_hole_r-button_ab6_hole_r_flat);
+                cylinder_bev(button_ab6_hole_r_flat,10.5,0,0,list_x_to_vec([-1,1]*10));
             }
-            cylinder_bev(14.8/2,21.8,0,0.1);
+            cylinder_bev(button_ab6_hole_r_flat,21.8,0,0.1);
         }
 
         //square washer, nut
@@ -153,6 +161,9 @@ module button_ab6_placeholder_actuator_estop(bezel_hgt=9.6) {
  * SS12F15 slide switch
  */
 
+switch_ss12f15_flange_dim = [19.6,5.6,0.4];
+switch_ss12f15_body_dim = [10.6,5.6,5.6];
+
 module switch_ss12f15_placeholder(actuator_len=5) {
     flange_dim = [19.6,5.6,0.4];
     body_dim = [10.6,5.6,5.6];
@@ -168,8 +179,8 @@ module switch_ss12f15_placeholder(actuator_len=5) {
     mirror([0,0,1]) {
         material_plastic_black() difference() {
             union() {
-                cylinder_bev(0.5,flange_dim.z,0,0,xyz_to_trans(flange_dim/2)-outset_to_trans(0.5));
-                cylinder_bev(0.2,body_dim.z,0,0,xyz_to_trans(body_dim/2)-outset_to_trans(0.2));
+                cylinder_bev(0.5,switch_ss12f15_flange_dim.z,0,0,xyz_to_trans(switch_ss12f15_flange_dim/2)-outset_to_trans(0.5));
+                cylinder_bev(0.2,switch_ss12f15_body_dim.z,0,0,xyz_to_trans(switch_ss12f15_body_dim/2)-outset_to_trans(0.2));
 
             }
             for(it=screw_trans) cylinder_bev_co_through(2.2/2,0.4,0.01,0.01,0,[it]);
@@ -287,7 +298,23 @@ module led_smd_variant_placeholder(led_dim=led1608_dim,contact_hgt=0.3) {
     }
     material_plastic_white() cylinder_bev(0.05,contact_hgt+0.05,0,0,xyz_to_trans(led_dim/2-[0.125*led_dim.x,0,0]),$fn=4);
     material_led_emitter() translate([0,0,contact_hgt+0.05]) cylinder_bev(0.05,-(contact_hgt+0.05)+led_dim.z,0,0,xyz_to_trans(led_dim/2-[0.125*led_dim.x,0,0]),$fn=4);
+}
 
+/**
+ * Addressable led strip - WS2812 based, 10mm wide, 60 leds per meter
+ */
+
+module led_strip_ws2812_placeholder() {
+    neopixel_dim = [1000/60,10,0];
+
+    material_gold() translate(-neopixel_dim/2) cube(neopixel_dim+[0,0,0.4-0.1]);
+
+    material_plastic_white() translate([0,0,0.4-0.1]) difference() {
+        translate(-neopixel_dim/2) cube(neopixel_dim+[0,0,0.1]);
+        reflect_x() for(it2=vec_to_array([neopixel_dim.x/2,0,0],3)+list_y_to_vec([-1,0,1]*5/2)) cylinder_bev_co_through(0.6,0.1,0.01,0.01,0,vec_to_array(it2,2)+list_x_to_vec([-1,1]*1.2));
+    }
+    
+    translate([0,0,0.4]) rotate([0,0,90]) led5050_placeholder(4);
 }
 
 /**
@@ -384,4 +411,34 @@ module beltclip_uv5r_placeholder() rotate([0,0,180]) {
             cylinder_bev_co_blind_upwards(2/2,(20.5-14.4)/2,0.2,0.2,0,[[0,0,0],[-1,tan(15),0],[-1,-tan(15),0]]*10);
         }
     }
+}
+
+
+
+/**
+ * TDA1308 Amplifier module
+ */
+
+tda1308_pcb_dim = [20.1,20.2,1.6];
+tda1308_pcb_crn_r = 0;
+tda1308_pin_loc = let(pcb_dim=tda1308_pcb_dim) concat(
+    vec_to_array((pcb_dim/2-[4,2.75,0])*ident_xyz(-1,1,0),2)+pin_array_row(2,pin_array_attach_left), //power
+    vec_to_array((pcb_dim/2-[2,11.5,0])*ident_xyz(-1,1,0),3)+pin_array_column(3,pin_array_attach_top), //audio out
+    vec_to_array((pcb_dim/2-[2.4,11.5,0])*ident_xyz(1,1,0),3)+pin_array_column(3,pin_array_attach_top), //audio out
+);
+tda1308_screw_trans = [(tda1308_pcb_dim/2-[2.8,2.8,0])*ident_xyz(1,1,0)];
+
+tda1308_top_component_trans = let(pcb_crn_trans=xyz_to_trans(tda1308_pcb_dim/2)) [];
+tda1308_top_component_z = let(pcb_dim=tda1308_pcb_dim) [];
+tda1308_btm_component_trans = let(pcb_crn_trans=xyz_to_trans(tda1308_pcb_dim/2)) [];
+tda1308_btm_component_z = let(pcb_dim=tda1308_pcb_dim) [];
+
+module tda1308_placeholder() {
+    pcb_dim = tda1308_pcb_dim;
+    pcb_crn_r = tda1308_pcb_crn_r;
+    pin_loc = tda1308_pin_loc;
+    screw_trans = tda1308_screw_trans;
+
+    material_pcb_red() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
 }

@@ -124,6 +124,59 @@ usb_pd_trigger_top_component_z = [
     3.2,
 ];
 
+module usb_pd_trigger_placeholder() {
+    pcb_dim = usb_pd_trigger_pcb_dim;
+    pcb_crn_r = usb_pd_trigger_pcb_crn_r;
+    pin_loc = usb_pd_trigger_pin_loc;
+    screw_trans = usb_pd_trigger_screw_trans;
+
+    material_pcb_purple() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    usbc_placeholder(pcb_dim);
+}
+
+/**
+ * LX-QT1C USB PD 15W output module
+ */
+lxqt1c_pcb_dim = [20,30,1.6];
+lxqt1c_pcb_crn_r = 0;
+lxqt1c_pin_loc = let(pcb_dim=lxqt1c_pcb_dim) [];
+lxqt1c_screw_trans = let(pcb_dim=lxqt1c_pcb_dim) vec_to_array((pcb_dim/2-[0,3.6,0])*ident_xyz(0,1,0),2)+list_x_to_vec([-1,1]*(pcb_dim.x/2-1.9));
+lxqt1c_top_component_trans = let(pcb_dim=lxqt1c_pcb_dim,pcb_crn_trans=xyz_to_trans(pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(0.5,0.5,1,5.8), //misc components
+    pcb_crn_trans-outset_xxyy_to_trans(9.5,0.2,9.5-1,9.5), //inductor
+    pcb_crn_trans-outset_xxyy_to_trans(12.6,0.5,0.4,22), //capacitor
+    pcb_crn_trans-outset_xxyy_to_trans(0.5,11,12.2,11), //capacitor
+    pcb_crn_trans-outset_xxyy_to_trans(2.2,15,28.8,0.2), //led
+    pcb_crn_trans-outset_xxyy_to_trans(5,5,22.7,0), //usb ports
+];
+lxqt1c_top_component_z = [
+    1.8,
+    4,
+    5.8,
+    5.8,
+    0.4,
+    3.2,
+];
+
+module lxqt1c_placeholder() {
+    pcb_dim = lxqt1c_pcb_dim;
+    pcb_crn_r = lxqt1c_pcb_crn_r;
+    pin_loc = lxqt1c_pin_loc;
+    screw_trans = lxqt1c_screw_trans;
+
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    usbc_placeholder(pcb_dim);
+
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    // for(it=[
+    //     (pcb_dim/2-[2,10,0])*ident_xyz(-1,1,0),
+    //     (pcb_dim/2-[2,11.2,0])*ident_xyz(-1,1,0),
+    // ]) translate(it) led1608_placeholder();
+}
+
 /**
  * N-Channel MOSFET module (custom made pcb)
  */

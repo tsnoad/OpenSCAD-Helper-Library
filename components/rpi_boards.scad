@@ -83,9 +83,8 @@ module rpi_4b_placeholder() {
     screw_trans = rpi_4b_screw_trans;
     pin_loc = rpi_4b_pin_loc;
 
-    material_pcb_green() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans);
+    material_pcb_green() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
     for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
-    for(it=pin_loc) translate(it) pin_header_placeholder_upwards();
 
     //sd card
     material_nickel() let(i=0,component_crn_trans=rpi_4b_btm_component_trans[i],component_z=rpi_4b_btm_component_z[i]) translate([0,0,-pcb_dim.z-component_z]) cylinder_bev(0.2,component_z,0,0,component_crn_trans-outset_to_trans(0.2));
@@ -98,29 +97,49 @@ module rpi_4b_placeholder() {
 }
 
 
+
+/**
+ * Raspberry Pi 3b
+ */
+
+rpi_3b_pcb_dim = rpi_4b_pcb_dim;
+rpi_3b_pcb_crn_r = rpi_4b_pcb_crn_r;
+rpi_3b_pin_loc = list_partial(rpi_4b_pin_loc,0,40-1);
+rpi_3b_screw_trans = rpi_4b_screw_trans;
+
+rpi_3b_btm_component_trans = [
+    rpi_4b_btm_component_trans[0], //sd card
+    xyz_to_trans(rpi_3b_pcb_dim/2)-outset_xxyy_to_trans(74.5,5.7,3,38), //plastic locating pin on rj45 jack
+];
+rpi_3b_btm_component_z = [
+    rpi_4b_btm_component_z[0],
+    rpi_3b_pcb_dim.z+2.4,
+];
+
 module rpi3_wall_co(pcb_dim,wall_dist=clr_pcb,wall_thk=4,wall_inset=4-w6) {
     translate([pcb_dim.x/2+wall_dist,0,0]) rotate([0,0,-90]) rotate([-90,0,0]) {
         translate([0,0,-wall_dist]) {
-            rj45_crn_trans = vec_to_array([pcb_dim.y/2-2.3-15.9/2,0,0],4)+xyz_to_trans([15.9,13.5,0]/2,attach_bottom);
-            usb1_crn_trans = vec_to_array([pcb_dim.y/2-2.3-15.9-4.2-13.1/2,0,0],4)+xyz_to_trans([13.1,17.1,0]/2,attach_bottom);
-
-            usb2_crn_trans = vec_to_array([pcb_dim.y/2-2.3-15.9-4.2-13.1-4.9-13.1/2,0,0],4)+xyz_to_trans([13.1,17.1,0]/2,attach_bottom);
+            rj45_crn_trans = xyz_to_trans([pcb_dim.y,0,0]/2)+outset_xxyy_to_trans(-38.0,-2.5,13.6,0);
+            usb1_crn_trans = xyz_to_trans([pcb_dim.y,0,0]/2)+outset_xxyy_to_trans(-19.3,-21.2,16.3,-(1.9-pcb_dim.z));
+            usb2_crn_trans = xyz_to_trans([pcb_dim.y,0,0]/2)+outset_xxyy_to_trans(-1.4,-39.3,16.3,-(1.9-pcb_dim.z));
 
             cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,rj45_crn_trans);
             cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,usb1_crn_trans);
             cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,usb2_crn_trans);
         }
     }
+}
 
+module rpi3_side_wall_co(pcb_dim,wall_dist=clr_pcb,wall_thk=4,wall_inset=4-w6) {
     translate(-[0,pcb_dim.y/2+wall_dist,0]) rotate([0,0,180]) rotate([-90,0,0]) {
         translate([0,0,-wall_dist]) {
-            audio_crn_trans = vec_to_array(-[pcb_dim.x/2-28.5-6/2,0,0],4)+xyz_to_trans([6,20,0]/2,attach_bottom);
-            hdmi_crn_trans = vec_to_array(-[pcb_dim.x/2-28.5-6-11-15/2,0,0],4)+xyz_to_trans([15,20,0]/2,attach_bottom);
-            usbmicro_crn_trans = vec_to_array(-[pcb_dim.x/2-28.5-6-11-15-10.2-7.5/2,0,0],4)+xyz_to_trans([7.5,20,0]/2,attach_bottom);
+            hdmi_crn_trans = let(crn_tmp=xyz_to_trans([pcb_dim.x,0,0]/2)+outset_xxyy_to_trans(-45.7,-24.3,6.3,-(2.3-pcb_dim.z)),crn_bev=1.2) concat(crn_tmp-outset_xxyy_to_trans(1,1,0,0)*crn_bev,crn_tmp-outset_xxyy_to_trans(0,0,0,1)*crn_bev);
+            usbmicro_crn_trans = let(crn_tmp=xyz_to_trans([pcb_dim.x,0,0]/2)+outset_xxyy_to_trans(-70.7,-6.4,3.0,1.2-pcb_dim.z),crn_bev=0.8) concat(crn_tmp-outset_xxyy_to_trans(1,1,0,0)*crn_bev,crn_tmp-outset_xxyy_to_trans(0,0,0,1)*crn_bev);
 
-            cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,audio_crn_trans);
             cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,hdmi_crn_trans);
             cylinder_oh_bev_co_through(0,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,usbmicro_crn_trans);
+
+            translate(-[pcb_dim.x/2-28.5-6/2,6/2,0]) cylinder_oh_bev_co_through(6/2,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component);
         }
     }
 }
