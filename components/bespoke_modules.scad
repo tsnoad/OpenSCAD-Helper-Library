@@ -22,12 +22,29 @@ custom_power_board_screw_trans = xyz_to_trans([13,57,0]/2);
 
 // );
 
-custom_power_board_pin_loc = let(pin_loc_tmp=concat(
-    pin_array(7,10),
-    vec_to_array([(7-4)/2,5+0.5+2,0]*2.54,4*1)+pin_array(4,1),
-    vec_to_array([-(7-2)/2,-5-0.5-2,0]*2.54,2*1)+pin_array(2,1),
-    vec_to_array([-(7-1)/2,1,0]*2.54,12)+pin_array(1,12),
-)) vec_to_array([0,-custom_power_board_pcb_dim.y/2,0]+[0,31.57,0],len(pin_loc_tmp))+pin_loc_tmp;
+custom_power_board_pin_loc_offset = [0,-custom_power_board_pcb_dim.y/2,0]+[0,31.57,0];
+
+custom_power_board_pin_loc_gnd = vec_to_array([-3,0,0]*2.54+custom_power_board_pin_loc_offset,1*10)+pin_array(1,10);
+custom_power_board_pin_loc_vcc = vec_to_array([-2,0,0]*2.54+custom_power_board_pin_loc_offset,1*10)+pin_array(1,10);
+custom_power_board_pin_loc_scl = vec_to_array([-1,0,0]*2.54+custom_power_board_pin_loc_offset,1*10)+pin_array(1,10);
+custom_power_board_pin_loc_sda = vec_to_array([0,0,0]*2.54+custom_power_board_pin_loc_offset,1*10)+pin_array(1,10);
+
+custom_power_board_pin_loc_col5 = vec_to_array([1,0,0]*2.54+custom_power_board_pin_loc_offset,1*10)+pin_array(1,10);
+custom_power_board_pin_loc_col6 = vec_to_array([3,1,0]*2.54+custom_power_board_pin_loc_offset,1*12)+pin_array(1,12);
+
+custom_power_board_pin_loc_row1 = vec_to_array([-1.5,7.5,0]*2.54+custom_power_board_pin_loc_offset,4*1)+pin_array(4,1);
+custom_power_board_pin_loc_row2 = vec_to_array([2.5,-7.5,0]*2.54+custom_power_board_pin_loc_offset,2*1)+pin_array(2,1);
+
+custom_power_board_pin_loc = concat(
+    custom_power_board_pin_loc_gnd,
+    custom_power_board_pin_loc_vcc,
+    custom_power_board_pin_loc_scl,
+    custom_power_board_pin_loc_sda,
+    custom_power_board_pin_loc_col5,
+    custom_power_board_pin_loc_col6,
+    custom_power_board_pin_loc_row1,
+    custom_power_board_pin_loc_row2,
+);
 
 custom_power_board_pin_loc_ext_spi = vec_to_array([0,-custom_power_board_pcb_dim.y/2,0]+[0,31.57,0]+[(7-5)/2-1/2,(10-3)/2,0]*2.54,4*3)+pin_array(4,3);
 custom_power_board_pin_loc_ext_i2c = vec_to_array([0,-custom_power_board_pcb_dim.y/2,0]+[0,31.57,0]+[(7-4)/2,(10-2)/2,0]*2.54,4*2)+pin_array(4,2);
