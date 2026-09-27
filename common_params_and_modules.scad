@@ -737,6 +737,30 @@ module round_step_3d_center_h1(step_h0,step_h1,step_l_in,round_r0,round_r1,hgt,b
     round_step_center_h1_child(step_h0,step_h1,step_l_in,round_r0,round_r1) round_step_3d(step_h0,step_h1,step_l_in,round_r0,round_r1,hgt,bev_btm,bev_top);
 }
 
+module round_step_tab_3d(tab_widh,step_h0,step_h1,round_r0,round_r1,hgt,bev_btm=0,bev_top=0) let(step_l_in=round_r0+round_r1) {
+     rotate([0,0,-90]) translate([-step_h0,0,0]) {
+        reflect_y() translate([0,-(tab_widh-round_r1),0]) round_step_center_h1_child(step_h0,step_h1,step_l_in,round_r0,round_r1) round_step_3d(step_h0,step_h1,step_l_in,round_r0,round_r1,hgt,bev_btm,bev_top);
+
+        cylinder_bev(round_r1,hgt,bev_btm,bev_top,xyz_to_trans([(step_h1-round_r1)/2,tab_widh-round_r1,0],attach_right));
+    }
+}
+
+module round_step_tab_3d_co_through(tab_widh,step_h0,step_h1,round_r0,round_r1,hgt,bev_btm=0,bev_top=0) let(step_l_in=round_r0+round_r1) {
+     rotate([0,0,-90]) translate([-step_h0,0,0]) {
+        reflect_y() translate([0,-(tab_widh-round_r1),0]) round_step_center_h1_child(step_h0,step_h1,step_l_in,round_r0,round_r1) round_step_3d_co_through(step_h0,step_h1,step_l_in,round_r0,round_r1,hgt,bev_btm,bev_top);
+
+        cylinder_bev_co_through(round_r1,hgt,bev_btm,bev_top,0,xyz_to_trans([(step_h1-round_r1)/2,tab_widh-round_r1,0],attach_right));
+    }
+}
+
+module round_step_tab_3d_co_blind_downwards(tab_widh,step_h0,step_h1,round_r0,round_r1,hgt,bev_btm=0,bev_top=0) let(step_l_in=round_r0+round_r1) {
+     rotate([0,0,-90]) translate([-step_h0,0,0]) {
+        reflect_y() translate([0,-(tab_widh-round_r1),0]) round_step_center_h1_child(step_h0,step_h1,step_l_in,round_r0,round_r1) round_step_3d_co_blind_downwards(step_h0,step_h1,step_l_in,round_r0,round_r1,hgt,bev_btm,bev_top);
+
+        cylinder_bev_co_blind_downwards(round_r1,hgt,bev_btm,bev_top,0,xyz_to_trans([(step_h1-round_r1)/2,tab_widh-round_r1,0],attach_right));
+    }
+}
+
 module round_step_area(step_h0,step_h1,step_l0,step_l_in,round_r0,round_r1,trans_arr=[[0,0,0]]) {
     step_l = round_step_len(step_h0,step_h1,step_l_in,round_r0,round_r1);
 
