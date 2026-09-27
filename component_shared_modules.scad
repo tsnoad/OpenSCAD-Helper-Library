@@ -158,12 +158,12 @@ module pin_header_right_angle_placeholder(second_row=false,header_material_name=
     }
 }
 
-module pin_header_right_angle_placeholder_upwards(header_material_name="plastic_black") {
-    pin_header_right_angle_placeholder(header_material_name) children();
+module pin_header_right_angle_placeholder_upwards(second_row=false,header_material_name="plastic_black") {
+    pin_header_right_angle_placeholder(second_row,header_material_name) children();
 }
 
-module pin_header_right_angle_placeholder_downwards(header_material_name="plastic_black") {
-    mirror([0,0,1]) pin_header_right_angle_placeholder(header_material_name) children();
+module pin_header_right_angle_placeholder_downwards(second_row=false,header_material_name="plastic_black") {
+    mirror([0,0,1]) pin_header_right_angle_placeholder(second_row,header_material_name) children();
 }
 
 module dupont_header_placeholder() {
@@ -211,7 +211,6 @@ module jstxh_header_placeholder(pin_i,pin_n=4,connector_rotation=0) rotate([0,0,
     material_nickel() translate([0,0,-3]) rotate([0,0,45]) cylinder_bev(pin_r,8.95,pin_r/2,pin_r/2,$fn=4);
 
     // translate([0,0,header_hgt]) children();
-
 }
 
 module usbc_placeholder(pcb_dim,socket_outset=1.2) {
