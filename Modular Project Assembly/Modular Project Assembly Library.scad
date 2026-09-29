@@ -280,15 +280,22 @@ feature_align_to_case_bottom      = ident_xyz(  0, -1, 0);
 feature_align_to_case_bottomright = ident_xyz(  1, -1, 0);
 feature_align_to_case_right       = ident_xyz(  1,  0, 0);
 
+function feature_align_to_case_vector(feature_dim,feature_align_to_case=feature_align_to_case_center,position_inset=clr_pcb,position_adjust=[0,0,0],feature_rotate=0) = assert(feature_rotate % 90 == 0, "⚠️ Feature rotation must be in 90 degree increments.") let(
+
+    feature_dim_rotated = let(dim_vector_rot=feature_dim*rotation_matrix(feature_rotate)) [for(i=[0,1,2]) abs(dim_vector_rot[i])],
+    position_to_case = (case_dim/2-[1,1,0]*(case_wall_thk+position_inset))*feature_align_to_case,
+    position_feature_to_reference = feature_dim_rotated/2*feature_align_to_case*ident_xyz(-1,-1,0),
+
+) position_adjust+position_to_case+position_feature_to_reference;
+
 module feature_align_to_case(feature_dim,feature_align_to_case=feature_align_to_case_center,position_inset=clr_pcb,position_adjust=[0,0,0],feature_rotate=0) {
     assert(feature_rotate % 90 == 0, "⚠️ Feature rotation must be in 90 degree increments.");
 
     feature_dim_rotated = let(dim_vector_rot=feature_dim*rotation_matrix(feature_rotate)) [for(i=[0,1,2]) abs(dim_vector_rot[i])];
-
     position_to_case = (case_dim/2-[1,1,0]*(case_wall_thk+position_inset))*feature_align_to_case;
-    position_feature_to_refence = feature_dim_rotated/2*feature_align_to_case*ident_xyz(-1,-1,0);
+    position_feature_to_reference = feature_dim_rotated/2*feature_align_to_case*ident_xyz(-1,-1,0);
 
-    translate(position_adjust+position_to_case+position_feature_to_refence) rotate([0,0,feature_rotate]) children();
+    translate(position_adjust+position_to_case+position_feature_to_reference) rotate([0,0,feature_rotate]) children();
 }
 
 module template_aligned_feature_base_boss(part,operation,boss_hgt,feature_align_to_case,position_inset,feature_rotate,feature_dim,feature_crn_r) {
@@ -674,6 +681,46 @@ module template_feature_base_esp32c3_superminiplus(part,operation,boss_hgt=6,fea
 
         if(part == part_base && operation == operation_placeholder) translate([0,0,boss_hgt-pcb_dim.z]) rotate([0,180,0]) {
             esp32c3_superminiplus_placeholder();
+
+            for(pin_i=[0:len(pin_loc)-1]) let(it=pin_loc[pin_i]) translate(it+[0,0,-pcb_dim.z]) pin_header_placeholder_downwards();
+        }
+    }
+}
+
+module template_feature_base_nodemcu_v1(part,operation,boss_hgt=6,feature_align_to_case=feature_align_to_case_center,position_inset=clr_pcb,position_adjust=[0,0,0],feature_rotate=0) {
+    pcb_dim = nodemcu_v1_pcb_dim;
+    pcb_crn_r = nodemcu_v1_pcb_crn_r;
+    pin_loc = nodemcu_v1_pin_loc;
+    screw_trans = nodemcu_v1_screw_trans;
+    top_component_trans = nodemcu_v1_top_component_trans;
+    top_component_z = nodemcu_v1_top_component_z;
+
+    feature_align_to_case(pcb_dim,feature_align_to_case,position_inset,position_adjust,feature_rotate) {
+        if(part == part_base && operation == operation_difference) {
+            usbc_module_intersect(pcb_dim,position_inset) template_aligned_feature_inverted_base(part,operation,boss_hgt,feature_align_to_case,position_inset,feature_rotate,pcb_dim,pcb_crn_r,pin_loc,screw_trans,top_component_trans,top_component_z);
+
+        } else {
+            template_aligned_feature_inverted_base(part,operation,boss_hgt,feature_align_to_case,position_inset,feature_rotate,pcb_dim,pcb_crn_r,pin_loc,screw_trans,top_component_trans,top_component_z);
+
+        }
+
+        if(part == part_base && operation == operation_difference) {
+            // for(it=esp32c3_superminiplus_reset_loc*ident_xyz(-1,1,0)) cylinder_bev_co_through(1.25,boss_hgt,bev_m,bev_m+pcb_dim.z,0,[it]);
+
+            // for(it=esp32c3_superminiplus_boot_loc*ident_xyz(-1,1,0)) cylinder_bev_co_through(0.5,boss_hgt,bev_m,bev_m+pcb_dim.z,0,vec_to_array(it,4)+xyz_to_trans([1,1,0]*1.25)-outset_to_trans(0.5));
+
+            // for(it=esp32c3_superminiplus_led_loc*ident_xyz(-1,1,0)) {
+            //     cylinder_bev_co_blind_downwards(1,boss_hgt-0.2,bev_m,bev_m+pcb_dim.z,0,[it+[0,0,boss_hgt]]);
+            //     // cylinder_bev_co_through(1,boss_hgt,bev_m,bev_m+pcb_dim.z,0,[it]);
+            // }
+
+             translate([0,0,boss_hgt]) usbc_module_flipped_port_intersect(pcb_dim,clr_pcb) {
+                translate([0,0,-pcb_dim.z]) mirror([0,0,1]) usbc_wall_co(pcb_dim,clr_pcb,w6,0);
+            }
+        }
+
+        if(part == part_base && operation == operation_placeholder) translate([0,0,boss_hgt-pcb_dim.z]) rotate([0,180,0]) {
+            nodemcu_v1_placeholder();
 
             for(pin_i=[0:len(pin_loc)-1]) let(it=pin_loc[pin_i]) translate(it+[0,0,-pcb_dim.z]) pin_header_placeholder_downwards();
         }
