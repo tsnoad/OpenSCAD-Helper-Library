@@ -100,11 +100,14 @@ ident_xyz_xy = ident_xyz(1,1,0);
 ident_xyz_xz = ident_xyz(1,0,1);
 ident_xyz_yz = ident_xyz(0,1,1);
 
+// Take a list of 3d vectors (x,y,z) and convert it into a list of 2d vectors (x,y)
+// eg: vectors_3d_to_2d([1,2,3]) => [1,2]
+function vectors_3d_to_2d(points=[[0,0,0]]) = [for(i=[0:len(points)-1]) [points[i].x,points[i].y]];
+
 // Take a single xyz vector and turn it into an array of vectors
 // This is useful for adding a single vector to every vector in another array
 // eg: xyz_to_trans([50,50,0])+vec_to_array([50,0,0],4) //shift every point 50 units to the right in the x dimension
 function vec_to_array(vector, num) = [for(i=[0:num-1])[1]]*[vector];
-
 
 //rotate an array of xyz points around the z axis
 function rotation_matrix_z(angle) = [[cos(angle),-sin(angle),0],[sin(angle),cos(angle),0],[0,0,1]];
