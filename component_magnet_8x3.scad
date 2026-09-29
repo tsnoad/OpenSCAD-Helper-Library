@@ -29,3 +29,22 @@ module magnet_pos(extra_dep=0) {
         cylinder_bev_stud(magnet_r+clr_loose+bev_m,magnet_dep+min(0,extra_dep),0,bev_m);
     }
 }
+
+
+module magnet_co_through(magnet_r,magnet_dep) {
+}
+
+module magnet_co_blind_upwards(magnet_r,magnet_dep,vert_oh=false) {
+}
+
+module magnet_co_blind_downwards(magnet_r,magnet_dep) {
+}
+
+module magnet_8x3_co_through() {
+}
+
+module magnet_8x3_co_blind_upwards() {
+}
+
+module magnet_8x3_co_blind_downwards() {
+}

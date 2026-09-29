@@ -304,6 +304,19 @@ module led_smd_variant_placeholder(led_dim=led1608_dim,contact_hgt=0.3) {
  * Addressable led strip - WS2812 based, 10mm wide, 60 leds per meter
  */
 
+led_strip_ws2812_dim = [1000/60,10,0.6];
+led_strip_ws2812_crn_r = 0;
+led_strip_ws2812_top_component_trans = [
+    xyz_to_trans([1,1,0]*5/2), //5050 led
+    xyz_to_trans([5,7,0]/2), //led leads
+    xyz_to_trans([1,1,0]*5/2)+outset_xxyy_to_trans(0,2.4,-1.2,-1.2), //diode? resistor?
+];
+led_strip_ws2812_top_component_z = [
+    1.4,
+    0.6,
+    0.8,
+];
+
 module led_strip_ws2812_placeholder() {
     neopixel_dim = [1000/60,10,0];
 
@@ -441,4 +454,50 @@ module tda1308_placeholder() {
 
     material_pcb_red() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
     for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+}
+
+module paperclip_placeholder() {
+    wire_r = 1/2;
+    wire_cs_points = vectors_3d_to_2d(points_reg_polygon_point($fn)*wire_r);
+
+    paperclip_r1 = 7.5/2;
+    paperclip_r2 = paperclip_r1-wire_r;
+    paperclip_r3 = paperclip_r2-wire_r;
+
+    paperclip_l0 = 30*0.4-paperclip_r1-paperclip_r2;
+    paperclip_l1 = 30-paperclip_r1-paperclip_r2;
+    paperclip_l2 = 30*0.8-paperclip_r2-paperclip_r3;
+
+    material_nickel() wire_extrude_straight(wire_cs_points,paperclip_l0+paperclip_l1/2)
+        // wire_extrude_corner(wire_cs_points,paperclip_r1,180) 
+        // wire_extrude_straight(wire_cs_points,paperclip_r1*2*pi/2) 
+        let(bend_len=paperclip_r1*2*pi/2,bend_a=-5,bend_r=bend_len*180/pi/abs(bend_a)) wire_extrude_corner(wire_cs_points,bend_r,bend_a) 
+            wire_extrude_straight(wire_cs_points,paperclip_l1) 
+                wire_extrude_corner(wire_cs_points,paperclip_r2,180) wire_extrude_straight(wire_cs_points,paperclip_l2) 
+                    wire_extrude_corner(wire_cs_points,paperclip_r3,180) wire_extrude_straight(wire_cs_points,paperclip_l1/2-(paperclip_l1-paperclip_l2)+paperclip_l0);
+}
+
+module usbc_plug_placeholder(cable_len=50,cable_material_name="plastic_black",cable_intersection_color=false) {
+    material_nickel() difference() {
+        cylinder_bev(1.2,6.65,0,0.2,list_x_to_vec([-1,1]*(8.25/2-1.2)));
+        translate([0,0,6.65]) cylinder_bev_co_blind_downwards(1.2-0.4,6.65-1,0,0.05,0,list_x_to_vec([-1,1]*(8.25/2-1.2)));
+    }
+    material_plastic_black() difference() {
+        cylinder_bev(1.2-0.2,6.65-0.1,0,0.1,list_x_to_vec([-1,1]*(8.25/2-1.2)));
+        translate([0,0,6.65-0.1]) cylinder_bev_co_blind_downwards(0.3,6.65-2,0,0.05,0,xyz_to_trans([6.83,1.3,0]/2)-outset_to_trans(0.3));
+    }
+
+    material_gold() reflect_y() for(ix=[-5.5:5.5]) translate([ix,0,0]*0.5+[0,1.3/2,0]-[0.2,0.2,0]/2) cube([0.2,0.2,6.65-1.74]);
+
+    mirror([0,0,1]) {
+        material_by_name(cable_material_name) cylinder_bev(3,16,0.25,0.25,list_x_to_vec([-1,1]*(12/2-3)));
+        material_by_name(cable_material_name) intersection() {
+            cylinder_bev(3,16+6,0,0,list_x_to_vec([-1,1]*(12/2-3)));
+            translate([0,0,16-0.25]) cylinder_bev_stud(3,0.25+6,0.25+0.25,0.25);
+        }
+        intersection() {
+            material_by_name(cable_material_name) cylinder_bev(3.5/2,cable_len+(cable_intersection_color?1:0));
+            if(cable_intersection_color) color(cable_intersection_color) translate(-[1,1,0]*10) cube([2,2,0]*10+[0,0,cable_len]);
+        }
+    }
 }

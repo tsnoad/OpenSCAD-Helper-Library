@@ -854,3 +854,15 @@ module hexgrid_co_through(hexgrid_r=1,hexgrid_flat_r=10,extent=100,hexgrid_co_h=
 module hexgrid_co_blind_downwards(hexgrid_r=1,hexgrid_flat_r=10,extent=100,hexgrid_co_h=10,bev_btm=0,bev_top=0) {
     hexgrid_trans(hexgrid_r,hexgrid_flat_r,extent) cylinder_bev_co_blind_downwards(hexgrid_r,hexgrid_co_h,bev_btm,bev_top,0,hexgrid_hex_points(hexgrid_r,hexgrid_flat_r));
 }
+
+module wire_extrude_straight(cross_section_polygon_points=points_reg_polygon_point($fn)*1,straight_len=10) {
+    linear_extrude(height=straight_len) polygon(cross_section_polygon_points);
+    translate([0,0,straight_len]) children();
+}
+
+module wire_extrude_corner(cross_section_polygon_points=points_reg_polygon_point($fn)*1,corner_r=0.5,corner_a=90) {
+    translate([sign(corner_a),0,0]*corner_r) {
+        rotate([0,0,180]) rotate([90,0,0]) rotate_extrude(angle=corner_a) translate([sign(corner_a),0]*corner_r) polygon(cross_section_polygon_points);
+        rotate([0,corner_a,0]) translate([-sign(corner_a),0,0]*corner_r) children();
+    }
+}

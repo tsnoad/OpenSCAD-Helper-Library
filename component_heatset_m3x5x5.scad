@@ -26,3 +26,5 @@ module heatset_hole_upwards() rotate_extrude() polygon([
     [heatset_hole_r-(0.1/4)-1.5,heatset_hole_hgt+1.5],
     [0,heatset_hole_hgt+1.5],
 ]);
+
+module heatset_hole_downwards() mirror([0,0,1]) heatset_hole_upwards();
