@@ -295,8 +295,15 @@ esp32_devkitc_v4_pcb_crn_r = 0;
 esp32_devkitc_v4_antenna_outset = 5.8;
 esp32_devkitc_v4_screw_loc = [];
 esp32_devkitc_v4_pin_loc = pin_array_dil(2*19,10*2.54);
+
+esp32_devkitc_v4_led_loc = [
+    (esp32_devkitc_v4_pcb_dim/2-[6.4,13.4,0])*ident_xyz(1,1,0), //blue led
+];
+esp32_devkitc_v4_boot_loc = [(esp32_devkitc_v4_pcb_dim/2-[6.2,4,0])*ident_xyz(-1,1,0)];
+esp32_devkitc_v4_reset_loc = [(esp32_devkitc_v4_pcb_dim/2-[6.2,4,0])*ident_xyz(1,1,0)];
+
 esp32_devkitc_v4_top_component_trans = [
-    xyz_to_trans(esp32_devkitc_v4_pcb_dim/2)-outset_xxyy_to_trans(3,3,-esp32_devkitc_v4_antenna_outset,28.5), //esp32s3 module
+    xyz_to_trans(esp32_devkitc_v4_pcb_dim/2)-outset_xxyy_to_trans(4.6,4.6,-esp32_devkitc_v4_antenna_outset,28.5), //esp32 module
     xyz_to_trans(esp32_devkitc_v4_pcb_dim/2)-outset_xxyy_to_trans(4.4-2,4.4-2,0,0), //misc components
     xyz_to_trans(esp32_devkitc_v4_pcb_dim/2)-outset_xxyy_to_trans(4.5,4.5,39.3,0.9), //buttons
     xyz_to_trans(esp32_devkitc_v4_pcb_dim/2)-outset_xxyy_to_trans(8,8,42,0), //usb ports
@@ -304,7 +311,52 @@ esp32_devkitc_v4_top_component_trans = [
 esp32_devkitc_v4_top_component_z = [
     3.4,
     1.6,
-    10,
+    2,
     3.2,
 ];
 
+module esp32_devkitc_v4_placeholder() {
+    pcb_dim = esp32_devkitc_v4_pcb_dim;
+    pcb_crn_r = esp32_devkitc_v4_pcb_crn_r;
+    pin_loc = esp32_devkitc_v4_pin_loc;
+
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+    usbmicro_placeholder(pcb_dim);
+
+    for(it=esp32_devkitc_v4_led_loc) translate(it) rotate([0,0,90]) led1608_placeholder();
+    for(it=concat(esp32_devkitc_v4_boot_loc,esp32_devkitc_v4_reset_loc)) translate(it) rotate([0,0,90]) tactileswitch4x3_placeholder();
+
+    translate(pcb_dim/2*ident_xyz(0,-1,0)+castellated_module_esp32wroom32d_pcb_dim/2*ident_xyz(0,1,0)+[0,-esp32_devkitc_v4_antenna_outset,0]) rotate([0,0,180]) castellated_module_esp32wroom32d_placeholder();
+}
+
+
+/**
+ * Adafruit QtPy Pico
+ */
+
+qtpy_pico_pcb_dim = [0.7*25.4,0.815*25.4,1.6]; //why inches, adafruit?
+qtpy_pico_crn_r = 2;
+qtpy_pico_pin_loc = pin_array_dil(2*7,6*2.54);
+
+qtpy_pico_boot_loc = [(qtpy_pico_pcb_dim/2-[6.1,9.8,0])*ident_xyz(-1,1,0)];
+qtpy_pico_reset_loc = [(qtpy_pico_pcb_dim/2-[6.1,9.8+3.8,0])*ident_xyz(-1,1,0)];
+
+
+module qtpy_pico_placeholder() {
+    pcb_dim = qtpy_pico_pcb_dim;
+    pcb_crn_r = qtpy_pico_crn_r;
+    pin_loc = qtpy_pico_pin_loc;
+    castellated_pin_loc = [for(i=[0:len(pin_loc)-1]) let(it=pin_loc[i]) it*ident_xyz(0,1,0)+[sign(it.x),0,0]*pcb_dim.x/2];
+
+    material_pcb_purple() pcb_placeholder(pcb_dim,pcb_crn_r,[],concat(pin_loc,castellated_pin_loc));
+    for(it=pin_loc) pcb_hole_castellated_placeholder(pcb_dim,it,ident_xyz(sign(it.x)));
+
+    usbc_placeholder(pcb_dim);
+
+    for(it=concat(qtpy_pico_boot_loc,qtpy_pico_reset_loc)) translate(it) tactileswitch4x3_placeholder();
+    // for(it=esp32s3_supermini_led_loc) translate(it) rotate([0,0,90]) led1005_placeholder();
+
+    translate((pcb_dim/2-[6.2,7,0])*ident_xyz(1,-1,0)+[0,0,-pcb_dim.z]) rotate([0,180,0]) qfn_package_placeholder(56,7);
+
+}

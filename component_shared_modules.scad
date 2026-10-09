@@ -296,22 +296,29 @@ module usbmicro_placeholder(pcb_dim,socket_outset=0.4) {
     }
 }
 
-
-module usbc_module_intersect(pcb_dim,wall_dist=clr_pcb) {
+module module_with_wall_co_intersect(pcb_dim,wall_dist=clr_pcb) {
     intersection() {
         children();
         translate(-[1,2,1]*50+[0,pcb_dim.y/2+wall_dist,0]) cube([2,2,2]*50);
     }
 }
 
-module usbc_module_flipped_port_intersect(pcb_dim,wall_dist=clr_pcb) {
+module module_with_wall_co_flipped_port_intersect(pcb_dim,wall_dist=clr_pcb,port_hgt=3.2) {
     intersection() {
         children();
         translate([0,0,-pcb_dim.z]) {
-            translate(-[1,1,0]*50+[0,0,-3.2-clr_component_z]) cube([2,2,2]*50);
+            translate(-[1,1,0]*50+[0,0,-port_hgt-clr_component_z]) cube([2,2,2]*50);
             translate(-[1,0,1]*50+[0,pcb_dim.y/2+wall_dist+bev_m,0]) cube([2,2,2]*50);
         }
-    }
+    }   
+}
+
+module usbc_module_intersect(pcb_dim,wall_dist=clr_pcb) {
+    module_with_wall_co_intersect(pcb_dim,wall_dist) children();
+}
+
+module usbc_module_flipped_port_intersect(pcb_dim,wall_dist=clr_pcb) {
+    module_with_wall_co_flipped_port_intersect(pcb_dim,wall_dist,3.2) children();
 }
 
 wall_symbol_console = 1;

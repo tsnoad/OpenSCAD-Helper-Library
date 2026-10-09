@@ -221,7 +221,7 @@ max7219_display_screw_trans = xyz_to_trans([76.3,8.6,0]/2);
 
 max7219_display_hgt = 11;
 max7219_display_crn_r = 0;
-max7219_display_crn_trans = xyz_to_trans(max7219_display_pcb_dim/2)-outset_xxyy_to_trans(13,9,1,1)-outset_to_trans(max7219_display_crn_r);
+max7219_display_crn_trans = xyz_to_trans(max7219_display_pcb_dim/2)-outset_xxyy_to_trans(12.3,9.2,0.5,0.5)-outset_to_trans(max7219_display_crn_r);
 
 max7219_btm_component_trans = [
     xyz_to_trans(max7219_display_pcb_dim/2)-outset_xxyy_to_trans(20.6,17,1.7,1.7), //IC and led pins
@@ -278,7 +278,7 @@ module max7219_display_placeholder() {
 
     material_pcb_green() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
 
-    translate([13-9,0,0]/2) let(led3461as_dim=[30,14,7.2],led3461as_pin_loc=pin_array_dil(10,10.16)*rotation_matrix(90)) for(it=list_x_to_vec([-1,1]*((led3461as_dim.x+clr_close)/2))) translate(it) {
+    translate([12.3-9.2,0,0]/2) let(led3461as_dim=[30,14,7.2],led3461as_pin_loc=pin_array_dil(10,10.16)*rotation_matrix(90)) for(it=list_x_to_vec([-1,1]*(60.6/4))) translate(it) {
         translate([0,0,max7219_display_hgt]-led3461as_dim/2*ident_xyz(1,1,0)) {
             material_plastic_white() translate([0,0,-led3461as_dim.z]) cube(led3461as_dim+[0,0,-0.2]);
             material_plastic_black() translate([0,0,-0.2]) difference() {

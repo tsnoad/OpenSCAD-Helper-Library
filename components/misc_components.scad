@@ -373,6 +373,45 @@ module tactileswitch4x3_placeholder() {
 }
 
 /**
+ * 5-direction button module
+ */
+button_5dir_pcb_dim = [25.2,20,1.6];
+button_5dir_pcb_crn_r = 0;
+button_5dir_pin_loc = vec_to_array((button_5dir_pcb_dim/2-[1.75,0,0])*ident_xyz(1,0,0),6)+pin_array_column(6);
+button_5dir_screw_trans = xyz_to_trans(button_5dir_pcb_dim/2)-outset_xxyy_to_trans(3,5.8,3,3);
+
+module button_5dir_placeholder() {
+    pcb_dim = button_5dir_pcb_dim;
+    pcb_crn_r = button_5dir_pcb_crn_r;
+    pin_loc = button_5dir_pin_loc;
+    screw_trans = button_5dir_screw_trans;
+
+    material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    material_plastic_black() cylinder_bev(0.2,2.5-0.2,0,0,xyz_to_trans([10,10,0]/2)-outset_to_trans(0.2));
+    material_stainless_steel() difference() {
+        union() {
+            translate([0,0,2.5-0.2]) cylinder_bev(0.2,0.2,0,0,xyz_to_trans([10,10,0]/2)-outset_to_trans(0.2));
+            translate([0,0,2.5-0.2]) cylinder_bev_stud(5.4/2,0.5,0.5,0);
+        }
+        translate([0,0,2.5-0.2]) cylinder_bev_co_through(5.4/2-0.5,0.2+0.5,0,0.01,0.1);
+    }
+    material_plastic_black() cylinder_bev(0.2,9.6,0,0.15,xyz_to_trans([2.5,2.5,0]/2)-outset_to_trans(0.2));
+
+    // pin_loc = list_x_to_vec([-1,1]*tactileswitch4x3_dim.x/2);
+    // for(it=pin_loc) material_nickel() {
+    //     cylinder_bev(0.5/2,0.4,0,0,vec_to_array(it,2)+list_y_to_vec([-1,1]*(1.3/2-0.5/2)));
+    // }
+
+    // //solder pads
+    // material_nickel() {
+    //     reflect_x() cylinder_bev(0.05,0.05,0,0.05,vec_to_array([2,0,0],4)+xyz_to_trans([1,2,0]/2)-outset_to_trans(0.05));
+    // }
+}
+
+
+/**
  * Belt clip for Baofeng UV-5R
  */
 beltclip_uv5r_screw_trans = vec_to_array([0,0,0],2)+list_x_to_vec([-1,1]*25.4/2);
@@ -456,6 +495,65 @@ module tda1308_placeholder() {
     for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
 }
 
+
+/**
+ * WeAct I2S earphone module - PCM5100 DAC + headphone amp + 3.5mm TRR jack
+ */
+
+weact_earphone_module_pcb_dim = [18.4,25.6,1.6];
+weact_earphone_module_pcb_crn_r = 0;
+weact_earphone_module_pin_loc = let(pcb_dim=weact_earphone_module_pcb_dim) vec_to_array((pcb_dim/2-[0,1.75,0])*ident_xyz(0,-1,0),7)+pin_array_row(7);
+weact_earphone_module_screw_trans = [(weact_earphone_module_pcb_dim/2-[3.5,3.5,0])*ident_xyz(1,1,0)];
+
+weact_earphone_module_top_component_trans = let(pcb_crn_trans=xyz_to_trans(weact_earphone_module_pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(1.1,8.5,13.9-2,-2.5), //TRR jack
+    pcb_crn_trans-outset_xxyy_to_trans(0.8,0.8,3.9-1,8.5), //misc components
+];
+weact_earphone_module_top_component_z = let(pcb_dim=weact_earphone_module_pcb_dim) [
+    5.2,
+    1.2,
+];
+weact_earphone_module_btm_component_trans = let(pcb_crn_trans=xyz_to_trans(weact_earphone_module_pcb_dim/2)) [];
+weact_earphone_module_btm_component_z = let(pcb_dim=weact_earphone_module_pcb_dim) [];
+
+module weact_earphone_module_wall_co(pcb_dim,wall_dist=clr_pcb,wall_thk=4,wall_inset=4-w6) {
+    // usbc_crn_trans = xy1xy2_to_trans(list_x_to_vec([-1,1]*9/2)+list_y_to_vec([0,-3.2]));
+
+    wall_co_crn_r = 5/2;
+    wall_co_crn_vertices = [[-weact_earphone_module_pcb_dim.x/2+2.8+wall_co_crn_r,-wall_co_crn_r,0]];
+
+    //usb c cutout
+    translate([0,pcb_dim.y/2+wall_dist,0]) rotate([-90,0,0]) {
+        translate([0,0,-wall_dist]) cylinder_oh_bev_co_through(wall_co_crn_r,wall_thk-wall_inset,0,0,clr_component,wall_co_crn_vertices);
+        
+        intersection() {
+            translate([0,0,-wall_dist]) cylinder_oh_bev_co_through(wall_co_crn_r,wall_thk-wall_inset+wall_dist,wall_dist+bev_m,bev_m,clr_component,wall_co_crn_vertices);
+            translate(-[1,2,1]*50/2+[0,pcb_dim.z,0]) cube([50,50,50]);
+        }
+        
+        // if(wall_inset>0) translate([0,0,wall_thk]) {
+        //     if(wall_inset<=2*bev_m) cylinder_bev_co_blind_downwards(2,wall_inset,wall_inset,0,clr_loose,usbc_crn_trans+outset_to_trans(12/2-3.2/2-2));
+            
+        //     if(wall_inset>2*bev_m) cylinder_oh_bev_co_blind_downwards(2,wall_inset,bev_m,bev_m,clr_loose,usbc_crn_trans+outset_to_trans(12/2-3.2/2-2),0,true);
+        // }
+    }
+}
+
+
+module weact_earphone_module_placeholder() {
+    pcb_dim = weact_earphone_module_pcb_dim;
+    pcb_crn_r = weact_earphone_module_pcb_crn_r;
+    pin_loc = weact_earphone_module_pin_loc;
+    screw_trans = weact_earphone_module_screw_trans;
+
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+}
+
+/**
+ * Paperclip
+ */
+
 module paperclip_placeholder() {
     wire_r = 1/2;
     wire_cs_points = vectors_3d_to_2d(points_reg_polygon_point($fn)*wire_r);
@@ -477,7 +575,12 @@ module paperclip_placeholder() {
                     wire_extrude_corner(wire_cs_points,paperclip_r3,180) wire_extrude_straight(wire_cs_points,paperclip_l1/2-(paperclip_l1-paperclip_l2)+paperclip_l0);
 }
 
-module usbc_plug_placeholder(cable_len=50,cable_material_name="plastic_black",cable_intersection_color=false) {
+
+/**
+ * USB C Plug and cable
+ */
+
+module usbc_plug_placeholder(cable_len=50,cable_material_name="plastic_black",cable_intersection_color=false) mirror([0,0,1]) {
     material_nickel() difference() {
         cylinder_bev(1.2,6.65,0,0.2,list_x_to_vec([-1,1]*(8.25/2-1.2)));
         translate([0,0,6.65]) cylinder_bev_co_blind_downwards(1.2-0.4,6.65-1,0,0.05,0,list_x_to_vec([-1,1]*(8.25/2-1.2)));

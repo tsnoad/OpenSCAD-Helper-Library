@@ -1,5 +1,6 @@
 tlora_t3s3_v1_2_pcb_dim = [64.7,27,1.2];
-tlora_t3s3_v1_2_pcb_crn_rad = 1;
+tlora_t3s3_v1_2_pcb_crn_r = 1;
+tlora_t3s3_v1_2_pcb_crn_rad = tlora_t3s3_v1_2_pcb_crn_r; //backwards compatibility
 
 tlora_t3s3_v1_2_pin_loc = vec_to_array([-tlora_t3s3_v1_2_pcb_dim.x/2+36-11*2.54/2,0,0],2*13)+pin_array_dil(2*13,9*2.54)*rotation_matrix(90);
 
