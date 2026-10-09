@@ -19,8 +19,16 @@ base_bottom_lip_inset = max(4-case_wall_thk,0);
 base_bottom_skin_thk = 0.8;
 base_bottom_grid_thk = 2;
 
+bottom_base_antiwarp_grid = false;
+
 base_bottom_grid_size = 20;
 base_bottom_grid_offset = [0,0,0];
+
+function base_crn_inside_r(crn_r=case_crn_r,wall_thk=case_wall_thk) = max(crn_r-wall_thk,bev_m);
+function base_crn_inside_inset(crn_r=case_crn_r,wall_thk=case_wall_thk) = let(lip_inside_r=base_crn_inside_r(crn_r,wall_thk)) lip_inside_r-(crn_r-wall_thk);
+
+function base_bottom_lip_crn_inside_r(crn_r=case_crn_r,wall_thk=case_wall_thk,bottom_lip_inset=base_bottom_lip_inset) = max(crn_r-wall_thk-bottom_lip_inset,bev_m);
+function base_bottom_lip_crn_inside_inset(crn_r=case_crn_r,wall_thk=case_wall_thk,bottom_lip_inset=base_bottom_lip_inset) = let(lip_inside_r=base_bottom_lip_crn_inside_r(crn_r,wall_thk,bottom_lip_inset)) lip_inside_r-(crn_r-wall_thk-bottom_lip_inset);
 
 module template_part_base(part_name=part_base,base_z=0,base_hgt=20,base_bottom_type=base_bottom_type_open) difference() {
     union() {
@@ -28,19 +36,23 @@ module template_part_base(part_name=part_base,base_z=0,base_hgt=20,base_bottom_t
             cylinder_bev(case_crn_r,base_hgt,bev_m,bev_m,case_crn_vertices);
             
             if(base_bottom_type != base_bottom_type_solid) {
-                case_crn_r_inside_r = max(case_crn_r-case_wall_thk,bev_m);
-                case_crn_r_inside_inset = case_crn_r_inside_r-(case_crn_r-case_wall_thk);
+                case_crn_inside_r = base_crn_inside_r();
+                case_crn_inside_inset = base_crn_inside_inset();
 
                 if(base_bottom_lip_inset > 0) {
-                    translate([0,0,base_hgt]) cylinder_bev_co_blind_downwards(case_crn_r_inside_r,base_hgt-base_bottom_skin_thk,bev_m,bev_m,0,case_crn_vertices-outset_to_trans(case_crn_r_inside_inset));
+                    translate([0,0,base_hgt]) cylinder_bev_co_blind_downwards(case_crn_inside_r,base_hgt-base_bottom_skin_thk,bev_m,bev_m,0,case_crn_vertices-outset_to_trans(case_crn_inside_inset));
 
-                    case_crn_r_lip_inside_r = max(case_crn_r-case_wall_thk-base_bottom_lip_inset,bev_m);
-                    case_crn_r_lip_inside_inset = case_crn_r_lip_inside_r-(case_crn_r-case_wall_thk-base_bottom_lip_inset);
+                    case_bottom_lip_crn_inside_r = base_bottom_lip_crn_inside_r();
+                    case_bottom_lip_crn_inside_inset = base_bottom_lip_crn_inside_inset();
 
-                    cylinder_bev_co_through(case_crn_r_lip_inside_r,base_bottom_skin_thk,bev_m,bev_s,0,case_crn_vertices-outset_to_trans(case_crn_r_lip_inside_inset));
+                    cylinder_bev_co_through(case_bottom_lip_crn_inside_r,base_bottom_skin_thk,bev_m,bev_s,0,case_crn_vertices-outset_to_trans(case_bottom_lip_crn_inside_inset));
                 } else {
-                    cylinder_bev_co_through(case_crn_r_inside_r,base_hgt,bev_m,bev_m,0,case_crn_vertices-outset_to_trans(case_crn_r_inside_inset));
+                    cylinder_bev_co_through(case_crn_inside_r,base_hgt,bev_m,bev_m,0,case_crn_vertices-outset_to_trans(case_crn_inside_inset));
                 }
+            }
+
+            if(bottom_base_antiwarp_grid && (base_bottom_type == base_bottom_type_closed || base_bottom_type == base_bottom_type_closed_with_trigrid)) {
+                translate([0,0,-0.01]-[1,1,0]*200) cube([2,2,0]*200+[0,0,0.01+0.2]);
             }
         }
 
@@ -64,6 +76,23 @@ module template_part_base(part_name=part_base,base_z=0,base_hgt=20,base_bottom_t
             translate(base_bottom_grid_offset) let(trigrid_r=0.5,trigrid_hh=base_bottom_grid_size,extent=max(case_dim.x,case_dim.y)) {
                 translate([0,0,base_bottom_grid_thk]) trigrid_co_blind_downwards(trigrid_r,trigrid_hh,extent,base_bottom_grid_thk-base_bottom_skin_thk,bev_m,bev_m);
             }
+
+            if(bottom_base_antiwarp_grid && (base_bottom_type == base_bottom_type_closed || base_bottom_type == base_bottom_type_closed_with_trigrid)) {
+                translate([0,0,-0.01]-[1,1,0]*200) cube([2,2,0]*200+[0,0,0.01+0.2]);
+            }
+        }
+
+        if(bottom_base_antiwarp_grid && (base_bottom_type == base_bottom_type_closed || base_bottom_type == base_bottom_type_closed_with_trigrid)) {
+            translate([0,0,base_z]) intersection() {
+                cylinder_bev(case_crn_r,base_bottom_skin_thk,bev_m,0,case_crn_vertices);
+                let(trigrid_r=0.2+0.1,trigrid_hh=base_bottom_grid_size,extent=max(case_dim.x,case_dim.y)) {
+                    let(trigrid_co_h=0.2,bev_btm=0.2,bev_top=0) {
+                        trigrid_trans(trigrid_r,trigrid_hh,extent) {
+                            translate([0,0,trigrid_co_h]) mirror([0,0,1]) cylinder_bev_stud(trigrid_r,trigrid_co_h,bev_btm,bev_top,trigrid_triangle_points(trigrid_r,trigrid_hh,0.4));
+                        }
+                    }
+                }
+            }
         }
         
             
@@ -74,7 +103,127 @@ module template_part_base(part_name=part_base,base_z=0,base_hgt=20,base_bottom_t
 
         features(part_name,operation_union_nonintersect);
     }
+
+
     features(part_name,operation_difference);
+}
+
+module base_with_shoulders_bev(crn_r=case_crn_r,crn_inset=0,shape_hgt=6,bev_btm=bev_m,bev_top=bev_m) {
+    case_crn_vertices = xyz_to_trans(case_dim/2)-outset_to_trans(crn_r+crn_inset);
+    shoulder_crn_vertices = vec_to_array([0,case_dim.y/2,0],4)+xyz_to_trans([case_dim.x,case_shoulder_len,0]/2+[case_shoulder_wid,0,0],attach_bottom)-outset_xxyy_to_trans(1,1,0,1)*(crn_r+crn_inset);
+
+    cylinder_bev(crn_r,shape_hgt,bev_btm,bev_top,case_crn_vertices);
+    cylinder_bev(crn_r,shape_hgt,bev_btm,bev_top,shoulder_crn_vertices);
+
+    translate([0,case_dim.y/2-case_shoulder_len,0]) reflect_x() let(step_h0=case_dim.x/2,step_h1=step_h0+case_shoulder_wid,step_l_in=case_shoulder_step_len,round_r0=2,round_r1=case_shoulder_r) round_step_center_h1_child(step_h0,step_h1,step_l_in,round_r0,round_r1) round_step_3d(step_h0-crn_inset,step_h1-crn_inset,step_l_in,round_r0+crn_inset,round_r1-crn_inset,shape_hgt,bev_btm,bev_top);
+}
+
+module base_with_shoulders_bev_co_through(crn_r=case_crn_r,crn_inset=0,shape_hgt=6,bev_btm=bev_m,bev_top=bev_m) {
+    case_crn_vertices = xyz_to_trans(case_dim/2)-outset_to_trans(crn_r+crn_inset);
+    shoulder_crn_vertices = vec_to_array([0,case_dim.y/2,0],4)+xyz_to_trans([case_dim.x,case_shoulder_len,0]/2+[case_shoulder_wid,0,0],attach_bottom)-outset_xxyy_to_trans(1,1,0,1)*(crn_r+crn_inset);
+
+    cylinder_bev_co_through(crn_r,shape_hgt,bev_btm,bev_top,0,case_crn_vertices);
+    cylinder_bev_co_through(crn_r,shape_hgt,bev_btm,bev_top,0,shoulder_crn_vertices);
+
+    translate([0,case_dim.y/2-case_shoulder_len,0]) reflect_x() let(step_h0=case_dim.x/2,step_h1=step_h0+case_shoulder_wid,step_l_in=case_shoulder_step_len,round_r0=2,round_r1=case_shoulder_r) round_step_center_h1_child(step_h0,step_h1,step_l_in,round_r0,round_r1) round_step_3d_co_through(step_h0-crn_inset,step_h1-crn_inset,step_l_in,round_r0+crn_inset,round_r1-crn_inset,shape_hgt,bev_btm,bev_top);
+}
+
+module base_with_shoulders_bev_co_blind_downwards(crn_r=case_crn_r,crn_inset=0,shape_hgt=6,bev_btm=bev_m,bev_top=bev_m) {
+    case_crn_vertices = xyz_to_trans(case_dim/2)-outset_to_trans(crn_r+crn_inset);
+    shoulder_crn_vertices = vec_to_array([0,case_dim.y/2,0],4)+xyz_to_trans([case_dim.x,case_shoulder_len,0]/2+[case_shoulder_wid,0,0],attach_bottom)-outset_xxyy_to_trans(1,1,0,1)*(crn_r+crn_inset);
+
+    cylinder_bev_co_blind_downwards(crn_r,shape_hgt,bev_btm,bev_top,0,case_crn_vertices);
+    cylinder_bev_co_blind_downwards(crn_r,shape_hgt,bev_btm,bev_top,0,shoulder_crn_vertices);
+
+    translate([0,case_dim.y/2-case_shoulder_len,0]) reflect_x() let(step_h0=case_dim.x/2,step_h1=step_h0+case_shoulder_wid,step_l_in=case_shoulder_step_len,round_r0=2,round_r1=case_shoulder_r) round_step_center_h1_child(step_h0,step_h1,step_l_in,round_r0,round_r1) round_step_3d_co_blind_downwards(step_h0-crn_inset,step_h1-crn_inset,step_l_in,round_r0+crn_inset,round_r1-crn_inset,shape_hgt,bev_btm,bev_top);
+}
+
+module template_part_base_with_shoulders(part_name=part_base,base_z=0,base_hgt=20,base_bottom_type=base_bottom_type_open) difference() {
+    union() {
+        translate([0,0,base_z]) difference() {
+            base_with_shoulders_bev(case_crn_r,0,base_hgt,bev_m,bev_m);
+            
+            if(base_bottom_type != base_bottom_type_solid) {
+                case_crn_inside_r = base_crn_inside_r();
+                case_crn_inside_inset = base_crn_inside_inset();
+
+                if(base_bottom_lip_inset > 0) {
+                    translate([0,0,base_hgt]) base_with_shoulders_bev_co_blind_downwards(case_crn_inside_r,case_wall_thk+case_crn_inside_inset,base_hgt-base_bottom_skin_thk,bev_m,bev_m);
+
+                    case_bottom_lip_crn_inside_r = base_bottom_lip_crn_inside_r();
+                    case_bottom_lip_crn_inside_inset = base_bottom_lip_crn_inside_inset();
+
+                    base_with_shoulders_bev_co_through(case_bottom_lip_crn_inside_r,case_wall_thk+base_bottom_lip_inset+case_bottom_lip_crn_inside_inset,base_bottom_skin_thk,bev_m,bev_s);
+                } else {
+                    // cylinder_bev_co_through(case_crn_inside_r,base_hgt,bev_m,bev_m,0,case_crn_vertices-outset_to_trans(case_crn_inside_inset));
+                }
+            }
+
+            if(bottom_base_antiwarp_grid && (base_bottom_type == base_bottom_type_closed || base_bottom_type == base_bottom_type_closed_with_trigrid)) {
+                translate([0,0,-0.01]-[1,1,0]*200) cube([2,2,0]*200+[0,0,0.01+0.2]);
+            }
+        }
+
+        // if(base_bottom_type == base_bottom_type_open_with_trigrid) translate([0,0,base_z]) difference() {
+        //     cylinder_bev(case_crn_r,base_bottom_grid_thk,bev_m,bev_m,case_crn_vertices);
+
+        //     translate(base_bottom_grid_offset) let(trigrid_r=0.5,trigrid_hh=base_bottom_grid_size,extent=max(case_dim.x,case_dim.y)) {
+        //         translate([0,0,base_bottom_grid_thk]) trigrid_co_blind_downwards(trigrid_r+(4-w6)/2,trigrid_hh,extent,base_bottom_grid_thk-base_bottom_skin_thk,bev_m,bev_m);
+        //         let(trigrid_co_h=base_bottom_skin_thk,bev_btm=bev_m,bev_top=bev_s) {
+        //             trigrid_trans(trigrid_r,trigrid_hh,extent) {
+        //                 cylinder_bev_co_through(trigrid_r,trigrid_co_h,bev_btm,bev_top,0,trigrid_triangle_points(trigrid_r,trigrid_hh,4));
+        //             }
+        //         }
+        //     }
+        // }
+
+        // if(base_bottom_type == base_bottom_type_closed_with_trigrid) translate([0,0,base_z]) difference() {
+        //     cylinder_bev(case_crn_r,base_bottom_grid_thk,bev_m,bev_m,case_crn_vertices);
+
+        //     grid_hgt = 2;
+        //     translate(base_bottom_grid_offset) let(trigrid_r=0.5,trigrid_hh=base_bottom_grid_size,extent=max(case_dim.x,case_dim.y)) {
+        //         translate([0,0,base_bottom_grid_thk]) trigrid_co_blind_downwards(trigrid_r,trigrid_hh,extent,base_bottom_grid_thk-base_bottom_skin_thk,bev_m,bev_m);
+        //     }
+
+        //     if(bottom_base_antiwarp_grid && (base_bottom_type == base_bottom_type_closed || base_bottom_type == base_bottom_type_closed_with_trigrid)) {
+        //         translate([0,0,-0.01]-[1,1,0]*200) cube([2,2,0]*200+[0,0,0.01+0.2]);
+        //     }
+        // }
+
+        // if(bottom_base_antiwarp_grid && (base_bottom_type == base_bottom_type_closed || base_bottom_type == base_bottom_type_closed_with_trigrid)) {
+        //     translate([0,0,base_z]) intersection() {
+        //         cylinder_bev(case_crn_r,base_bottom_skin_thk,bev_m,0,case_crn_vertices);
+        //         let(trigrid_r=0.2+0.1,trigrid_hh=base_bottom_grid_size,extent=max(case_dim.x,case_dim.y)) {
+        //             let(trigrid_co_h=0.2,bev_btm=0.2,bev_top=0) {
+        //                 trigrid_trans(trigrid_r,trigrid_hh,extent) {
+        //                     translate([0,0,trigrid_co_h]) mirror([0,0,1]) cylinder_bev_stud(trigrid_r,trigrid_co_h,bev_btm,bev_top,trigrid_triangle_points(trigrid_r,trigrid_hh,0.4));
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
+        
+            
+        intersection() {
+            features(part_name,operation_union);
+            translate([0,0,base_z]) base_with_shoulders_bev(case_crn_r,0,base_hgt,bev_m,bev_m);
+        }
+
+        features(part_name,operation_union_nonintersect);
+    }
+
+
+    features(part_name,operation_difference);
+}
+
+module base_cylinder_bev(rad,hgt,bev_btm=0,bev_top=0,trans_arr=[[0,0,0]]) {
+    // if(base_bottom_type == base_bottom_type_solid) {
+    //     cylinder_bev(rad,hgt,bev_btm,bev_top,trans_arr);
+    // } else if (base_bottom_type == base_bottom_type_closed || base_bottom_type == base_bottom_type_closed_with_trigrid) {
+    // } else if (base_bottom_type == base_bottom_type_open || base_bottom_type == base_bottom_type_open_with_trigrid) {
+        cylinder_bev(rad+base_bottom_lip_inset,base_bottom_skin_thk,bev_btm,bev_s,trans_arr);
+        translate([0,0,base_bottom_skin_thk]) cylinder_bev_stud(rad,-base_bottom_skin_thk+hgt,bev_m,bev_top,trans_arr);
+    // }
 }
 
 // module template_part_base_union() {
@@ -87,18 +236,20 @@ module template_part_tray(part_name=part_tray,tray_z=0,tray_hgt=6,base_bottom_ty
             cylinder_bev(tray_crn_r,tray_hgt,bev_m,bev_m,tray_crn_vertices);
             
             if(base_bottom_type != base_bottom_type_solid) {
-                tray_crn_r_inside_r = max(tray_crn_r-tray_wall_thk,bev_m);
-                tray_crn_r_inside_inset = tray_crn_r_inside_r-(tray_crn_r-tray_wall_thk);
+                tray_crn_r_inside_r = base_crn_inside_r(tray_crn_r,tray_wall_thk);
+                tray_crn_r_inside_inset = base_crn_inside_inset(tray_crn_r,tray_wall_thk);
+
+                // echo(tray_crn_r_inside_r,tray_crn_r_inside_inset);
 
                 if(base_bottom_lip_inset > 0) {
-                    translate([0,0,tray_hgt]) cylinder_bev_co_blind_downwards(tray_crn_r_inside_inset,tray_hgt-base_bottom_skin_thk,bev_m,bev_m,0,tray_crn_vertices-outset_to_trans(tray_crn_r_inside_inset));
+                    translate([0,0,tray_hgt]) cylinder_bev_co_blind_downwards(tray_crn_r_inside_r,tray_hgt-base_bottom_skin_thk,bev_m,bev_m,0,tray_crn_vertices-outset_to_trans(tray_crn_r_inside_inset));
 
-                    case_crn_r_lip_inside_r = max(tray_crn_r-tray_wall_thk-base_bottom_lip_inset,bev_m);
-                    case_crn_r_lip_inside_inset = case_crn_r_lip_inside_r-(tray_crn_r-tray_wall_thk-base_bottom_lip_inset);
+                    tray_crn_r_lip_inside_r = base_bottom_lip_crn_inside_r(tray_crn_r,tray_wall_thk,base_bottom_lip_inset);
+                    tray_crn_r_lip_inside_inset = base_bottom_lip_crn_inside_inset(tray_crn_r,tray_wall_thk,base_bottom_lip_inset);
 
-                    cylinder_bev_co_through(case_crn_r_lip_inside_r,base_bottom_skin_thk,bev_m,bev_s,0,tray_crn_vertices-outset_to_trans(case_crn_r_lip_inside_inset));
+                    cylinder_bev_co_through(tray_crn_r_lip_inside_r,base_bottom_skin_thk,bev_m,bev_s,0,tray_crn_vertices-outset_to_trans(tray_crn_r_lip_inside_inset));
                 } else {
-                    cylinder_bev_co_through(tray_crn_r_inside_inset,tray_hgt,bev_m,bev_m,0,tray_crn_vertices-outset_to_trans(tray_crn_r_inside_inset));
+                    cylinder_bev_co_through(tray_crn_r_inside_r,tray_hgt,bev_m,bev_m,0,tray_crn_vertices-outset_to_trans(tray_crn_r_inside_inset));
                 }
             }
         }
@@ -117,7 +268,7 @@ module template_part_tray(part_name=part_tray,tray_z=0,tray_hgt=6,base_bottom_ty
         }
 
         if(base_bottom_type == base_bottom_type_closed_with_trigrid) translate([0,0,base_z]) difference() {
-            cylinder_bev(case_crn_r,base_bottom_grid_thk,bev_m,bev_m,case_crn_vertices);
+            cylinder_bev(tray_crn_r,base_bottom_grid_thk,bev_m,bev_m,tray_crn_vertices);
 
             grid_hgt = 2;
             translate(base_bottom_grid_offset) let(trigrid_r=0.5,trigrid_hh=base_bottom_grid_size,extent=max(case_dim.x,case_dim.y)) {
@@ -174,8 +325,6 @@ module tray_shape_l_shaped_bev_co_through(crn_r=tray_crn_r,crn_inset=0,shape_hgt
 
     tray_fillet_r = 5;
 
-    // echo(crn_inset);
-
     translate((tray_crn_vertices[0]+[1,1,0]*(crn_r-crn_inset)-[l_inset_x,l_inset_y,0])*tray_shape_l_shaped_cutout) {
         let(rad=tray_fillet_r+crn_inset+tray_clr+tray_wall_thk,hgt=shape_hgt) translate(-[1,1,0]*rad) rotate_extrude(angle=90) polygon([
             [rad+5,-0.01],
@@ -225,10 +374,10 @@ module template_part_tray_l_shaped(part_name=part_tray,tray_z=0,tray_hgt=6,l_ins
                     translate([0,0,tray_hgt]) tray_shape_l_shaped_bev_co_blind_downwards(tray_crn_r_inside_r,tray_crn_r_inside_inset,tray_hgt-base_bottom_skin_thk,bev_m,bev_m,l_inset_x,l_inset_y,tray_shape_l_shaped_cutout);
 
 
-                    case_crn_r_lip_inside_r = max(tray_crn_r-tray_wall_thk-base_bottom_lip_inset,bev_m);
-                    case_crn_r_lip_inside_inset = case_crn_r_lip_inside_r-(tray_crn_r-tray_wall_thk-base_bottom_lip_inset);
+                    case_bottom_lip_crn_inside_r = max(tray_crn_r-tray_wall_thk-base_bottom_lip_inset,bev_m);
+                    case_bottom_lip_crn_inside_inset = case_bottom_lip_crn_inside_r-(tray_crn_r-tray_wall_thk-base_bottom_lip_inset);
 
-                    tray_shape_l_shaped_bev_co_through(case_crn_r_lip_inside_r,case_crn_r_lip_inside_inset,base_bottom_skin_thk,bev_m,bev_s,l_inset_x,l_inset_y,tray_shape_l_shaped_cutout);
+                    tray_shape_l_shaped_bev_co_through(case_bottom_lip_crn_inside_r,case_bottom_lip_crn_inside_inset,base_bottom_skin_thk,bev_m,bev_s,l_inset_x,l_inset_y,tray_shape_l_shaped_cutout);
                 } else {
 
                     tray_shape_l_shaped_bev_co_through(tray_crn_r_inside_inset,tray_crn_r_inside_inset,tray_hgt,bev_m,bev_m,l_inset_x,l_inset_y,tray_shape_l_shaped_cutout);
@@ -262,6 +411,62 @@ module template_part_tray_l_shaped(part_name=part_tray,tray_z=0,tray_hgt=6,l_ins
         intersection() {
             features(part_name,operation_union);
             translate([0,0,tray_z]) tray_shape_l_shaped_bev(tray_crn_r,0,tray_hgt,bev_m,bev_m,l_inset_x,l_inset_y,tray_shape_l_shaped_cutout);
+        }
+        features(part_name,operation_union_nonintersect);
+    }
+
+    features(part_name,operation_difference);
+}
+
+
+module template_part_tray_with_shoulder(part_name=part_tray,tray_z=0,tray_hgt=6,base_bottom_type=base_bottom_type_open) difference() {
+    union() {
+        translate([0,0,tray_z]) difference() {
+            base_with_shoulders_bev(tray_crn_r,case_wall_thk+tray_clr,tray_hgt,bev_m,bev_m);
+            
+            if(base_bottom_type != base_bottom_type_solid) {
+                tray_crn_r_inside_r = base_crn_inside_r(tray_crn_r,tray_wall_thk);
+                tray_crn_r_inside_inset = base_crn_inside_inset(tray_crn_r,tray_wall_thk);
+
+                if(base_bottom_lip_inset > 0) {
+                    translate([0,0,tray_hgt]) base_with_shoulders_bev_co_blind_downwards(tray_crn_r_inside_r,(tray_wall_thk+tray_clr+tray_wall_thk)+tray_crn_r_inside_inset,tray_hgt-base_bottom_skin_thk,bev_m,bev_m);
+
+                    tray_crn_r_lip_inside_r = base_bottom_lip_crn_inside_r(tray_crn_r,tray_wall_thk,base_bottom_lip_inset);
+                    tray_crn_r_lip_inside_inset = base_bottom_lip_crn_inside_inset(tray_crn_r,tray_wall_thk,base_bottom_lip_inset);
+
+                    base_with_shoulders_bev_co_through(tray_crn_r_lip_inside_r,(tray_wall_thk+tray_clr+tray_wall_thk)+base_bottom_lip_inset+tray_crn_r_lip_inside_inset,base_bottom_skin_thk,bev_m,bev_s);
+
+                } else {
+                    cylinder_bev_co_through(tray_crn_r_inside_r,tray_hgt,bev_m,bev_m,0,tray_crn_vertices-outset_to_trans(tray_crn_r_inside_inset));
+                }
+            }
+        }
+
+        if(base_bottom_type == base_bottom_type_open_with_trigrid) translate([0,0,tray_z]) difference() {
+            cylinder_bev(tray_crn_r,base_bottom_grid_thk,bev_m,bev_m,tray_crn_vertices);
+
+            translate(base_bottom_grid_offset) let(trigrid_r=0.5,trigrid_hh=base_bottom_grid_size,extent=max(case_dim.x,case_dim.y)) {
+                translate([0,0,base_bottom_grid_thk]) trigrid_co_blind_downwards(trigrid_r+(4-w6)/2,trigrid_hh,extent,base_bottom_grid_thk-base_bottom_skin_thk,bev_m,bev_m);
+                let(trigrid_co_h=base_bottom_skin_thk,bev_btm=bev_m,bev_top=bev_s) {
+                    trigrid_trans(trigrid_r,trigrid_hh,extent) {
+                        cylinder_bev_co_through(trigrid_r,trigrid_co_h,bev_btm,bev_top,0,trigrid_triangle_points(trigrid_r,trigrid_hh,4));
+                    }
+                }
+            }
+        }
+
+        if(base_bottom_type == base_bottom_type_closed_with_trigrid) translate([0,0,tray_z]) difference() {
+            base_with_shoulders_bev(tray_crn_r,case_wall_thk+tray_clr,tray_hgt,bev_m,bev_m);
+
+            grid_hgt = 2;
+            translate(base_bottom_grid_offset) let(trigrid_r=0.5,trigrid_hh=base_bottom_grid_size,extent=max(case_dim.x,case_dim.y)) {
+                translate([0,0,base_bottom_grid_thk]) trigrid_co_blind_downwards(trigrid_r,trigrid_hh,extent,base_bottom_grid_thk-base_bottom_skin_thk,bev_m,bev_m);
+            }
+        }
+
+        intersection() {
+            features(part_name,operation_union);
+            translate([0,0,tray_z]) base_with_shoulders_bev(tray_crn_r,case_wall_thk+tray_clr,tray_hgt,bev_m,bev_m);
         }
         features(part_name,operation_union_nonintersect);
     }
@@ -555,8 +760,6 @@ module template_feature_base_esp32s3_devkit(part,operation,boss_hgt=6,feature_al
 
         if(part == part_base && operation == operation_placeholder) translate([0,0,boss_hgt-pcb_dim.z]) rotate([0,180,0]) {
             esp32s3_devkit_placeholder();
-
-            // for(pin_i=[0:len(pin_loc)-1]) let(it=pin_loc[pin_i]) translate(it+[0,0,-pcb_dim.z]) pin_header_placeholder_downwards();
         }
     }
 }
@@ -597,8 +800,6 @@ module template_feature_base_esp32s3_devkitc_1_alt(part,operation,boss_hgt=6,fea
 
         if(part == part_base && operation == operation_placeholder) translate([0,0,boss_hgt-pcb_dim.z]) rotate([0,180,0]) {
             esp32s3c_1_alt_devkit_placeholder();
-
-            // for(pin_i=[0:len(pin_loc)-1]) let(it=pin_loc[pin_i]) translate(it+[0,0,-pcb_dim.z]) pin_header_placeholder_downwards();
         }
     }
 }
@@ -639,11 +840,19 @@ module template_feature_base_esp32c3_supermini(part,operation,boss_hgt=6,feature
 
         if(part == part_base && operation == operation_placeholder) translate([0,0,boss_hgt-pcb_dim.z]) rotate([0,180,0]) {
             esp32c3_supermini_placeholder();
-
-            for(pin_i=[0:len(pin_loc)-1]) let(it=pin_loc[pin_i]) translate(it+[0,0,-pcb_dim.z]) pin_header_placeholder_downwards();
         }
     }
 }
+
+
+// module template_feature_base_esp32c3_supermini_with_screw(part,operation,boss_hgt=6,feature_align_to_case=feature_align_to_case_center,position_inset=clr_pcb,position_adjust=[0,0,0],feature_rotate=0) {
+//     template_feature_base_esp32c3_supermini(part,operation,boss_hgt,feature_align_to_case,position_inset,position_adjust,feature_rotate);
+
+//     pcb_dim = esp32c3_supermini_pcb_dim;
+
+//     feature_align_to_case(pcb_dim,feature_align_to_case,position_inset,position_adjust,feature_rotate) {
+//     }
+// }
 
 module template_feature_base_esp32c3_superminiplus(part,operation,boss_hgt=6,feature_align_to_case=feature_align_to_case_center,position_inset=clr_pcb,position_adjust=[0,0,0],feature_rotate=0) {
     pcb_dim = esp32c3_superminiplus_pcb_dim;
@@ -681,8 +890,44 @@ module template_feature_base_esp32c3_superminiplus(part,operation,boss_hgt=6,fea
 
         if(part == part_base && operation == operation_placeholder) translate([0,0,boss_hgt-pcb_dim.z]) rotate([0,180,0]) {
             esp32c3_superminiplus_placeholder();
+        }
+    }
+}
 
-            for(pin_i=[0:len(pin_loc)-1]) let(it=pin_loc[pin_i]) translate(it+[0,0,-pcb_dim.z]) pin_header_placeholder_downwards();
+module template_feature_base_esp32_devkitc_v4(part,operation,boss_hgt=6,feature_align_to_case=feature_align_to_case_center,position_inset=clr_pcb,position_adjust=[0,0,0],feature_rotate=0) {
+    pcb_dim = esp32_devkitc_v4_pcb_dim;
+    pcb_crn_r = esp32_devkitc_v4_pcb_crn_r;
+    pin_loc = esp32_devkitc_v4_pin_loc;
+    screw_trans = [];
+    top_component_trans = esp32_devkitc_v4_top_component_trans;
+    top_component_z = esp32_devkitc_v4_top_component_z;
+
+    feature_align_to_case(pcb_dim,feature_align_to_case,position_inset,position_adjust,feature_rotate) {
+        if(part == part_base && operation == operation_difference) {
+            usbc_module_intersect(pcb_dim,position_inset) template_aligned_feature_inverted_base(part,operation,boss_hgt,feature_align_to_case,position_inset,feature_rotate,pcb_dim,pcb_crn_r,pin_loc,screw_trans,top_component_trans,top_component_z);
+
+        } else {
+            template_aligned_feature_inverted_base(part,operation,boss_hgt,feature_align_to_case,position_inset,feature_rotate,pcb_dim,pcb_crn_r,pin_loc,screw_trans,top_component_trans,top_component_z);
+
+        }
+
+        if(part == part_base && operation == operation_difference) {
+            for(it=esp32_devkitc_v4_reset_loc*ident_xyz(-1,1,0)) cylinder_bev_co_through(1.25,boss_hgt,bev_m,bev_m+pcb_dim.z,0,[it]);
+
+            for(it=esp32_devkitc_v4_boot_loc*ident_xyz(-1,1,0)) cylinder_bev_co_through(0.5,boss_hgt,bev_m,bev_m+pcb_dim.z,0,vec_to_array(it,4)+xyz_to_trans([1,1,0]*1.25)-outset_to_trans(0.5));
+
+            for(it=esp32_devkitc_v4_led_loc*ident_xyz(-1,1,0)) {
+                cylinder_bev_co_blind_downwards(1,boss_hgt-0.2,bev_m,bev_m+pcb_dim.z,0,[it+[0,0,boss_hgt]]);
+                // cylinder_bev_co_through(1,boss_hgt,bev_m,bev_m+pcb_dim.z,0,[it]);
+            }
+
+             translate([0,0,boss_hgt]) usbc_module_flipped_port_intersect(pcb_dim,clr_pcb) {
+                translate([0,0,-pcb_dim.z]) mirror([0,0,1]) usbc_wall_co(pcb_dim,clr_pcb,w6,0);
+            }
+        }
+
+        if(part == part_base && operation == operation_placeholder) translate([0,0,boss_hgt-pcb_dim.z]) rotate([0,180,0]) {
+            esp32_devkitc_v4_placeholder();
         }
     }
 }
@@ -721,8 +966,7 @@ module template_feature_base_nodemcu_v1(part,operation,boss_hgt=6,feature_align_
 
         if(part == part_base && operation == operation_placeholder) translate([0,0,boss_hgt-pcb_dim.z]) rotate([0,180,0]) {
             nodemcu_v1_placeholder();
-
-            for(pin_i=[0:len(pin_loc)-1]) let(it=pin_loc[pin_i]) translate(it+[0,0,-pcb_dim.z]) pin_header_placeholder_downwards();
         }
     }
 }
+
