@@ -158,14 +158,21 @@ module springterminal_corner(corner_r=0.5,corner_a=90) {
     }
 }
 
-module springterminal5231_placeholder() {
-    material_nickel() difference() {
-        rotate([0,0,90]) rotate([0,-90,0]) translate([springterminal5231_thk/2,0,-2.8]) {
-            springterminal_straight(7.5-0.5) springterminal_corner(0.5,90)
-                springterminal_straight(-0.5+13.5-1) springterminal_corner(1,-90-45)
-                    springterminal_straight(-1+9-3) springterminal_corner(3,-90) springterminal_straight(1);
+module springterminal5231_placeholder(downwards=false) {
+    if(downwards) {
+        translate([0,0,springterminal5231_thk]) mirror([0,0,1]) springterminal5231_placeholder(false) {
+            mirror([0,0,1]) translate([0,0,springterminal5231_thk]) children();
         }
-        cylinder_bev_co_through(1.5,springterminal5231_thk,0.01,0.01);
     }
-    translate([0,0,springterminal5231_thk]) children();
+    if(!downwards) {
+        material_nickel() difference() {
+            rotate([0,0,90]) rotate([0,-90,0]) translate([springterminal5231_thk/2,0,-2.8]) {
+                springterminal_straight(7.5-0.5) springterminal_corner(0.5,90)
+                    springterminal_straight(-0.5+13.5-1) springterminal_corner(1,-90-45)
+                        springterminal_straight(-1+9-3) springterminal_corner(3,-90) springterminal_straight(1);
+            }
+            cylinder_bev_co_through(1.5,springterminal5231_thk,0.01,0.01);
+        }
+        translate([0,0,springterminal5231_thk]) children();
+    }
 }

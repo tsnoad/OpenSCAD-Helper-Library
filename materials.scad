@@ -28,6 +28,7 @@ module material_brass() show_material("#E1C16E") children();
 module material_nickel() show_material("#EFF4F7") children();
 module material_stainless_steel() show_material("#CBD1D8") children();
 module material_stainless_steel_black_oxide() show_material("#333333") children();
+module material_aluminium() show_material("#A9ACB6") children();
 module material_gold() show_material("#f5f0bf") children();
 
 module material_plastic_black() show_material("#333333") children();
@@ -57,6 +58,7 @@ module material_by_name(material_name="stainless_steel") {
     if(material_name == "nickel")          material_nickel() children();
     if(material_name == "stainless_steel") material_stainless_steel() children();
     if(material_name == "stainless_steel_black_oxide") material_stainless_steel_black_oxide() children();
+    if(material_name == "aluminium")       material_aluminium() children();
     if(material_name == "gold")            material_gold() children();
 
     if(material_name == "plastic_black")   material_plastic_black() children();

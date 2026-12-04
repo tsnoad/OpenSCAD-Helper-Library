@@ -166,7 +166,7 @@ module pin_header_right_angle_placeholder_downwards(second_row=false,header_mate
     mirror([0,0,1]) pin_header_right_angle_placeholder(second_row,header_material_name) children();
 }
 
-module dupont_header_placeholder() {
+module dupont_header_placeholder(connector_rotation=0) rotate([0,0,connector_rotation]) {
     dupont_dim=[1,1,0]*2.54+[0,0,14];
 
     material_plastic_black() {
@@ -339,5 +339,17 @@ module wall_symbol(wall_symbol=wall_symbol_console,symbol_crn_r=0.4,symbol_dep=0
 
     if(wall_symbol == wall_symbol_thunderbolt) {
         duplicate_radial_by_n(2) cylinder_bev_stud(symbol_crn_r,symbol_dep,symbol_dep,0,[[-tan(36),0,0],[0,1,0],[-tan(5),0,0]]*symbol_char_hgt);
+    }
+}
+
+module wire_extrude_straight(cross_section_vertices=points_reg_polygon_point($fn)*2,straight_len=10) {
+    linear_extrude(height=straight_len) polygon(cross_section_vertices);
+    translate([0,0,straight_len]) children();
+}
+
+module wire_extrude_corner(cross_section_vertices=points_reg_polygon_point($fn)*2,corner_r=0.5,corner_a=90) {
+    translate([sign(corner_a),0,0]*corner_r) {
+        rotate([0,0,180]) rotate([90,0,0]) rotate_extrude(angle=corner_a) translate([sign(corner_a),0]*corner_r) polygon(cross_section_vertices);
+        rotate([0,corner_a,0]) translate([-sign(corner_a),0,0]*corner_r) children();
     }
 }

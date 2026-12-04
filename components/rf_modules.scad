@@ -92,6 +92,34 @@ gy_gps6m_v2_pcb_crn_r = 0;
 gy_gps6m_v2_screw_trans = vec_to_array([0,0.9,0],4)+xyz_to_trans([30.4,20.6,0]/2);
 gy_gps6m_v2_pin_loc = vec_to_array(gy_gps6m_v2_pcb_dim/2*ident_xyz(1,0,0)-[1.75,0,0],4)+pin_array_row(4,attach_center)*rotation_matrix(90);
 
+module gy_gps6m_v2_placeholder() {
+    pcb_dim = gy_gps6m_v2_pcb_dim;
+    pcb_crn_r = gy_gps6m_v2_pcb_crn_r;
+    pin_loc = gy_gps6m_v2_pin_loc;
+    screw_trans = gy_gps6m_v2_screw_trans;
+
+    material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    translate((pcb_dim/2-[8.6,1.5,0])*ident_xyz(-1,1,0)) led1608_placeholder();
+    translate((pcb_dim/2-[3.2,7.8,0])*ident_xyz(-1,-1,0)) rotate([0,0,-90]) ipex_placeholder();
+
+    neom6n_pcb_dim = [12.2,16,0.8];
+
+    translate((pcb_dim/2-[16.1,12.6,0])*ident_xyz(-1,-1,0)) rotate([0,0,180]) {
+        castellated_module_pcb_placeholder(
+            neom6n_pcb_dim,
+            castellated_module_pcb_pin_loc(
+                neom6n_pcb_dim,
+                -[0,0,0]/2,    //pin center
+                1.1, //pin spacing
+                14, //pins_n_leftright
+            ),
+            neom6n_pcb_dim*ident_xyz(1,1,0)-[1,1,0]*1+[0,0,2.4], //shield dimensions
+        );
+    }
+}
+
 gy_gps_v3_pcb_dim = [35.8,25.8,1.2];
 gy_gps_v3_pcb_crn_r = 0;
 gy_gps_v3_screw_trans = xyz_to_trans([30.6,20.6,0]/2);

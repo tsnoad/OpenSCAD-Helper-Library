@@ -1,4 +1,4 @@
-tlora_t3s3_v1_2_pcb_dim = [64.7,27,1.2];
+tlora_t3s3_v1_2_pcb_dim = [64.7,27,1.0];
 tlora_t3s3_v1_2_pcb_crn_r = 1;
 tlora_t3s3_v1_2_pcb_crn_rad = tlora_t3s3_v1_2_pcb_crn_r; //backwards compatibility
 
@@ -11,26 +11,16 @@ tlora_t3s3_v1_2_btm_component_trans = [
     xyz_to_trans(tlora_t3s3_v1_2_pcb_dim/2)-outset_xxyy_to_trans(40,1,5.5,14.1), //battery connector
     xyz_to_trans(tlora_t3s3_v1_2_pcb_dim/2)-outset_xxyy_to_trans(59,-0.8,13.5,0.6)+outset_xxyy_to_trans(10,20,0,20)*0, //gpio connectors
 
-    // vec_to_array(tlora_t3s3_v1_2_pcb_dim/2*ident_xyz(-1,-1,0)+[36,2,0],4)+xyz_to_trans([2,1,0]*2.54/2), //pin header
-
     xyz_to_trans(tlora_t3s3_v1_2_pcb_dim/2)-outset_xxyy_to_trans(39,11.6,10,0), //antenna connectors
     xyz_to_trans(tlora_t3s3_v1_2_pcb_dim/2)-outset_xxyy_to_trans(47,11.6,19.3,-7.5)+outset_xxyy_to_trans(1.5,1.5,0,0), //SMA connector
-    //xy1xy2_to_trans(list_x_to_vec([1,1]*tlora_t3s3_v1_2_pcb_dim[0]/2+[0,20])+list_y_to_vec([1,1]*(-tlora_t3s3_v1_2_pcb_dim[1]/2+6.9)+[-1,1]*11/2)),
-    // let(crn_trans=xyz_to_trans(tlora_t3s3_v1_2_pcb_dim/2)-outset_xxyy_to_trans(7.5,7.5,5,5)) concat(
-        // crn_trans-outset_xxyy_to_trans(1,1,0,0)*7.5,
-        // crn_trans-outset_xxyy_to_trans(0,0,0,1)*7.5,
-    // ),
 ];
 tlora_t3s3_v1_2_btm_component_z = [
-    3.6,
-    3.6,
-    3.6,
-    3.6,
-    // 8,
-    2,
-    9.6,
-    //btm_hgt-4,
-    // btm_hgt,
+    tlora_t3s3_v1_2_pcb_dim.z+3.6,
+    tlora_t3s3_v1_2_pcb_dim.z+3.6,
+    tlora_t3s3_v1_2_pcb_dim.z+3.6,
+    tlora_t3s3_v1_2_pcb_dim.z+3.2,
+    tlora_t3s3_v1_2_pcb_dim.z+2,
+    tlora_t3s3_v1_2_pcb_dim.z+9.6,
 ];
 
 tlora_t3s3_v1_2_top_component_trans = [
@@ -60,7 +50,11 @@ tlora_t3s3_v1_2_top_component_z = [
     // tlora_t3s3_v1_2_pcb_dim[2]+2,
 ];
 
-tlora_t3s3_v1_2_screen_port_trans = xyz_to_trans(tlora_t3s3_v1_2_pcb_dim/2)-outset_xxyy_to_trans(14.9,25.4,6.7,4.3)-outset_xxyy_to_trans(1,1,4,1);
+
+tlora_t3s3_v1_2_window_crn_r = 0;
+tlora_t3s3_v1_2_window_crn_trans = xyz_to_trans(tlora_t3s3_v1_2_pcb_dim/2)-outset_xxyy_to_trans(14.9,25.4,6.7,4.3)-outset_xxyy_to_trans(1,1,4,1)-outset_to_trans(tlora_t3s3_v1_2_window_crn_r);
+
+// tlora_t3s3_v1_2_screen_port_trans = xyz_to_trans(tlora_t3s3_v1_2_pcb_dim/2)-outset_xxyy_to_trans(14.9,25.4,6.7,4.3)-outset_xxyy_to_trans(1,1,4,1);
 
 module tlora_t3s3_v1_2(btm_hgt,top_hgt) {
     if(false) {

@@ -157,10 +157,11 @@ module max6675_placeholder() {
 /**
  * TTP223 touch sensor module
  */
-ttp223_pcb_dim = [11,14.7,0.8];
+ttp223_pcb_dim = [11,14.7,1.0];
 ttp223_pcb_crn_r = 0;
-ttp223_pin_loc = vec_to_array(ttp223_pcb_dim/2*ident_xyz(0,1,0)-[0,2,0],3)+pin_array_row(3);
+ttp223_pin_loc = vec_to_array((ttp223_pcb_dim/2-[0,1.75,0])*ident_xyz(0,1,0)+[-0.5,0,0],3)+pin_array_row(3);
 ttp223_screw_trans = [];
+ttp223_center_offset = [0,-ttp223_pcb_dim.y/2+5.6,0];
 
 ttp223_btm_component_trans = let(pcb_crn_trans=xyz_to_trans(ttp223_pcb_dim/2)) [
     pcb_crn_trans-outset_xxyy_to_trans(3.6-1,4.2-1,0.6,9.6), //ic
@@ -187,6 +188,23 @@ module ttp223_placeholder() {
         linear_extrude(height=0.1) font_comfortaa_bold("TOUCH",ttp223_pcb_dim.x/55,"center","center");
     }
 }
+
+/**
+ * TTP223 touch sensor module (vertical alignment)
+ */
+ttp223_vertical_pcb_dim = [11,1.0,14.7];
+ttp223_vertical_pcb_crn_r = 0;
+ttp223_vertical_pin_loc = [];
+ttp223_vertical_screw_trans = [];
+
+ttp223_vertical_btm_component_trans = let(pcb_crn_trans=xyz_to_trans(ttp223_vertical_pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(1,1.2,-0.9,ttp223_vertical_pcb_dim.y/2), //misc components
+    pcb_crn_trans-outset_xxyy_to_trans(2.4,1.6,-10,ttp223_vertical_pcb_dim.y/2), //contacts
+];
+ttp223_vertical_btm_component_z = let(pcb_dim=ttp223_vertical_pcb_dim) [
+    pcb_dim.z-1,
+    3.4,
+];
 
 /**
  * INA226 Voltage/current sensor module
@@ -227,3 +245,86 @@ ina3221_screw_trans = [
     // ina3221_pcb_dim/2*ident_xyz(1,1,0)-[19.8,1,0]-[1,1,0]*3.4/2,
     // ina3221_pcb_dim/2*ident_xyz(1,-1,0)-[19.8,-1.5,0]-[1,-1,0]*3.4/2,
 ];
+
+
+/**
+ * LD2410C presence sensor module
+ */
+ld2410c_pcb_dim = [22.2,15.9,1.6];
+ld2410c_pcb_crn_r = 1.5;
+ld2410c_pin_loc = vec_to_array(ld2410c_pcb_dim/2*ident_xyz(0,1,0)-[0,1.5,0],5)+pin_array_row(5);
+ld2410c_screw_trans = [];
+
+// ttp223_btm_component_trans = let(pcb_crn_trans=xyz_to_trans(ttp223_pcb_dim/2)) [
+//     pcb_crn_trans-outset_xxyy_to_trans(3.6-1,4.2-1,0.6,9.6), //ic
+//     pcb_crn_trans-outset_xxyy_to_trans(8.5,0.8,1,4-1), //diodes
+//     pcb_crn_trans-outset_xxyy_to_trans(2.6,2.6,6.6-1,6.2), //misc passives
+//     pcb_crn_trans-outset_xxyy_to_trans(0.8,8.8,2,4.6-1), //misc passives
+// ];
+// ttp223_btm_component_z = let(pcb_dim=ttp223_pcb_dim) [
+//     pcb_dim.z+1.0,
+//     pcb_dim.z+0.6,
+//     pcb_dim.z+0.2,
+//     pcb_dim.z+0.2,
+// ];
+
+module ld2410c_placeholder() {
+    pcb_dim = ld2410c_pcb_dim;
+    pcb_crn_r = ld2410c_pcb_crn_r;
+    pin_loc = ld2410c_pin_loc;
+
+    material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+}
+
+/**
+ * LD2410C presence sensor module (vertical alignment)
+ */
+ld2410c_vertical_pcb_dim = [22.2,1.6,15.9];
+ld2410c_vertical_pcb_crn_r = 0;
+ld2410c_vertical_pin_loc = [];
+ld2410c_vertical_screw_trans = [];
+
+ld2410c_vertical_btm_component_trans = let(pcb_crn_trans=xyz_to_trans(ld2410c_vertical_pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(0.8,1.3,ld2410c_vertical_pcb_dim.y/2,-0.8), //top components
+    pcb_crn_trans-outset_xxyy_to_trans(0.9,2.4,-1.7,ld2410c_vertical_pcb_dim.y/2), //bottom components
+    pcb_crn_trans-outset_xxyy_to_trans(4.4,4.4,-10,ld2410c_vertical_pcb_dim.y/2), //contacts
+];
+ld2410c_vertical_btm_component_z = let(pcb_dim=ld2410c_vertical_pcb_dim) [
+    pcb_dim.z-0.2,
+    pcb_dim.z-0.6,
+    2.8,
+];
+
+/**
+ * GY-BNO055 IMU Module
+ */
+
+gy_bno055_pcb_dim = [12.2,20.6,1.6];
+gy_bno055_pcb_crn_r = 0;
+gy_bno055_screw_trans = [];
+gy_bno055_pin_loc = vec_to_array((gy_bno055_pcb_dim/2-[1.75,0,0])*ident_xyz(1,0,0),8)+pin_array_column(8,attach_center);
+
+
+gy_bno055_top_component_trans = let(crn_trans=xyz_to_trans(gy_bno055_pcb_dim/2)) [
+    crn_trans-outset_xxyy_to_trans(0.9,2,0,2.8), //misc components
+    // crn_trans-outset_xxyy_to_trans(7.5,7.5,28.6,27.3), //buttons
+    // crn_trans-outset_xxyy_to_trans(10.7,10.7,22.8,29.1), //led
+    // crn_trans-outset_xxyy_to_trans(4,4,51.6,0), //usb ports
+];
+gy_bno055_top_component_z = [
+    1.4,
+    // 2.8,
+    // 10,
+    // 10,
+    // 3.2,
+];
+
+module gy_bno055_placeholder() {
+    pcb_dim = gy_bno055_pcb_dim;
+    pcb_crn_r = gy_bno055_pcb_crn_r;
+    pin_loc = gy_bno055_pin_loc;
+
+    material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+}

@@ -208,6 +208,56 @@ module lcd_st7567a_placeholder() {
 }
 
 /**
+ * ST77916 QSPI 1.5" Round LCD display
+ *
+ */
+lcd_st77916_1_53_pcb_dim = [41.4,49.4,1.2];
+lcd_st77916_1_53_pcb_rect_dim = lcd_st77916_1_53_pcb_dim*ident_xyz(0,1,1)+[28.6,0,0];
+
+lcd_st77916_1_53_pcb1_crn_vertices = vec_to_array([0,lcd_st77916_1_53_pcb_dim.y/2-lcd_st77916_1_53_pcb_dim.x/2,0],$fn)+points_reg_polygon_point($fn)*lcd_st77916_1_53_pcb_dim.x/2;
+lcd_st77916_1_53_pcb2_crn_vertices = xyz_to_trans(lcd_st77916_1_53_pcb_rect_dim/2)-outset_xxyy_to_trans(0,0,0,lcd_st77916_1_53_pcb_dim.x/2);
+
+lcd_st77916_1_53_pin_loc = let(pcb_dim=lcd_st77916_1_53_pcb_dim) vec_to_array((pcb_dim/2-[0,1.75,0])*ident_xyz(0,-1,0),11)+pin_array_row(11);
+lcd_st77916_1_53_btm_component_trans = let(pcb_dim=lcd_st77916_1_53_pcb_dim,pcb_crn_trans=xyz_to_trans(pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(10,12,34,6.6), //misc components;
+    pcb_crn_trans-outset_xxyy_to_trans(10,6.8,34,9.6), //misc components;
+    pcb_crn_trans-outset_xxyy_to_trans(31.6,3,23,15.3), //side ribbon connector;
+    pcb_crn_trans-outset_xxyy_to_trans(13.2,13.2,5,15.3), //top ribbon connector and ribbon cable;
+];
+lcd_st77916_1_53_btm_component_z = [
+    1,
+    1,
+    2,
+    2,
+];
+
+module lcd_st77916_1_53_pcb_co(pcb_co_depth=lcd_st77916_1_53_pcb_dim.z) {
+    cylinder_bev_co_blind_downwards(0,pcb_co_depth,0,bev_m,clr_pcb,lcd_st77916_1_53_pcb1_crn_vertices);
+    translate([0,-lcd_st77916_1_53_pcb_dim.x/2/2,0]) component_pcb_co(lcd_st77916_1_53_pcb_rect_dim*ident_xyz(1,1,0)-[0,lcd_st77916_1_53_pcb_dim.x/2,0]+[0,0,pcb_co_depth],0);
+}
+
+module lcd_st77916_1_53_placeholder() {
+    pcb_dim = lcd_st77916_1_53_pcb_dim;
+    pcb_crn_r = 0;
+    pin_loc = lcd_st77916_1_53_pin_loc;
+    btm_component_trans = lcd_st77916_1_53_btm_component_trans;
+
+    echo(lcd_st77916_1_53_pcb_rect_dim,pin_loc);
+
+    material_pcb_blue() intersection() {
+        pcb_placeholder(lcd_st77916_1_53_pcb_dim,pcb_crn_r,[],pin_loc);
+        translate([0,0,-lcd_st77916_1_53_pcb_dim.z]) {
+            cylinder_bev(0.01,lcd_st77916_1_53_pcb_dim.z,0,0,lcd_st77916_1_53_pcb1_crn_vertices);
+            cylinder_bev(0.01,lcd_st77916_1_53_pcb_dim.z,0,0,lcd_st77916_1_53_pcb2_crn_vertices);
+        }
+    }
+    material_lcd() cylinder_bev(0.01,2.5,0,0,lcd_st77916_1_53_pcb1_crn_vertices);
+
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+}
+
+
+/**
  * MAX7219 7-segment 8-digit 0.36" display
  */
 

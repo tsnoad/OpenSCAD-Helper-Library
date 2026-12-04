@@ -75,17 +75,19 @@ esp32s3_devkit_boot_loc = [esp32s3_devkit_pcb_dim/2*ident_xyz(-1,1,0)-[-8.5,27.3
 esp32s3_devkit_reset_loc = [esp32s3_devkit_pcb_dim/2*ident_xyz(-1,1,0)-[-8.5,32.3,0]];
 
 esp32s3_devkit_top_component_trans = [
-    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(3,3,-esp32s3_devkit_antenna_outset,38), //esp32s3 module
-    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(3,3,0,0), //misc components
-    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(7.5,7.5,28.6,27.3), //buttons
-    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(10.7,10.7,22.8,29.1), //led
-    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(4,4,51.6,0), //usb ports
+    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(5.6,5.6,-esp32s3_devkit_antenna_outset,36.9), //esp32s3 module
+    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(4.2-1,4.2-1,0,36.2), //esp32s3 module leads
+    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(4.7-1.5,4.3-1.5,23.2,8.7-1.5), //misc components
+    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(5.4,17.2,23.1,25), //buttons
+    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(16.5,5,36.9,15), //led
+    xyz_to_trans(esp32s3_devkit_pcb_dim/2)-outset_xxyy_to_trans(4-1,4-1,50,-1.4), //usb ports
 ];
 esp32s3_devkit_top_component_z = [
-    3.4,
-    2.8,
-    10,
-    10,
+    3.0,
+    1,
+    1.6,
+    2.2,
+    1.6,
     3.2,
 ];
 
@@ -132,6 +134,58 @@ esp32s3_devkitc_1_alt_top_component_z = [
     10,
     3.2,
 ];
+
+
+/*
+ * ESP32-S3 Mini Nano
+ * labelled esp32-s3_MINI_nano
+ */
+esp32s3_mini_nano_pcb_dim = [22.4,32.4,1.2];
+esp32s3_mini_nano_pcb_crn_r = 0;
+esp32s3_mini_nano_pin_loc = vec_to_array((esp32s3_mini_nano_pcb_dim/2-[0,1.5,0])*ident_xyz(0,1,0),4*11)+concat(
+        pin_array_dil(2*11,8*2.54,pin_array_attach_bottom),
+        pin_array_dil(2*11,6*2.54,pin_array_attach_bottom),
+    );
+esp32s3_mini_nano_screw_trans = [];
+
+esp32s3_mini_nano_led_loc = [
+    (esp32s3_mini_nano_pcb_dim/2-[5.4,6.9,0])*ident_xyz(-1,1,0), //red led
+];
+esp32s3_mini_nano_neopixel_loc = [(esp32s3_mini_nano_pcb_dim/2-[9.7,19.25,0])*ident_xyz(-1,-1,0)];
+esp32s3_mini_nano_boot_loc = [(esp32s3_mini_nano_pcb_dim/2-[9,9.4,0])*ident_xyz(-1,1,0)];
+esp32s3_mini_nano_reset_loc = [(esp32s3_mini_nano_pcb_dim/2-[8.3,9.4,0])*ident_xyz(1,1,0)];
+
+esp32s3_mini_nano_top_component_trans = let(crn_trans=xyz_to_trans(esp32s3_mini_nano_pcb_dim/2)) [
+    // crn_trans-outset_xxyy_to_trans(3,3,-esp32s3_devkitc_1_alt_antenna_outset,38), //esp32s3 module
+    // crn_trans-outset_xxyy_to_trans(3,3,0,0), //misc components
+    // crn_trans-outset_xxyy_to_trans(7.5,7.5,28.6,27.3), //buttons
+    // crn_trans-outset_xxyy_to_trans(10.7,10.7,22.8,29.1), //led
+    // crn_trans-outset_xxyy_to_trans(4,4,51.6,0), //usb ports
+];
+esp32s3_mini_nano_top_component_z = [
+    // 3.4,
+    // 2.8,
+    // 10,
+    // 10,
+    // 3.2,
+];
+
+module esp32s3_mini_nano_placeholder() {
+    pcb_dim = esp32s3_mini_nano_pcb_dim;
+    pcb_crn_r = esp32s3_mini_nano_pcb_crn_r;
+    pin_loc = esp32s3_mini_nano_pin_loc;
+
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+    usbc_placeholder(pcb_dim);
+
+    for(it=concat(esp32s3_mini_nano_boot_loc,esp32s3_mini_nano_reset_loc)) translate(it) tactileswitch4x3_placeholder();
+    for(it=esp32s3_mini_nano_neopixel_loc) translate(it) rotate([0,0,90]) led3535_placeholder(4);
+    for(it=esp32s3_mini_nano_led_loc) translate(it) rotate([0,0,90]) led1005_placeholder();
+
+    translate((pcb_dim/2-[9.7,12.2,0])*ident_xyz(1,-1,0)) qfn_package_placeholder(56,7);
+    translate((pcb_dim/2-[5.2,1.9,0])*ident_xyz(-1,-1,0)) rotate([0,0,0]) ipex_placeholder();
+}
 
 
 /*
