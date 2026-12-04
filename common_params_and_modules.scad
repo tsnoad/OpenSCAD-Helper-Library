@@ -113,7 +113,10 @@ function vec_to_array(vector, num) = [for(i=[0:num-1])[1]]*[vector];
 function rotation_matrix_z(angle) = [[cos(angle),-sin(angle),0],[sin(angle),cos(angle),0],[0,0,1]];
 
 // same, but rotate around the x axis
-function rotation_matrix_x(angle) = [[1,0,0],[0,cos(angle),-sin(angle)],[0,sin(angle),cos(angle)]];
+function rotation_matrix_x(angle) = [[1,0,0],[0,cos(angle),-sin(angle),0],[0,sin(angle),cos(angle)]];
+
+// same, but rotate around the y axis
+function rotation_matrix_y(angle) = [[cos(angle),-sin(angle),0],[0,1,0],[0,sin(angle),cos(angle)]];
 
 // Backwards compatability (also, this is probably the most commonly used)
 function rotation_matrix(angle) = rotation_matrix_z(angle);
