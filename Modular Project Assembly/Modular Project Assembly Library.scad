@@ -14,6 +14,10 @@ base_bottom_type_closed = 3;
 base_bottom_type_open_with_trigrid = 4;
 base_bottom_type_closed_with_trigrid = 5;
 
+base_format_normal = 1;
+base_format_radio = 2;
+base_format = base_format_normal;
+
 base_bottom_lip_inset = max(4-case_wall_thk,0);
 // echo(base_bottom_lip_inset);
 base_bottom_skin_thk = 0.8;
@@ -31,23 +35,25 @@ function base_bottom_lip_crn_inside_r(crn_r=case_crn_r,wall_thk=case_wall_thk,bo
 function base_bottom_lip_crn_inside_inset(crn_r=case_crn_r,wall_thk=case_wall_thk,bottom_lip_inset=base_bottom_lip_inset) = let(lip_inside_r=base_bottom_lip_crn_inside_r(crn_r,wall_thk,bottom_lip_inset)) lip_inside_r-(crn_r-wall_thk-bottom_lip_inset);
 
 module template_part_base(part_name=part_base,base_z=0,base_hgt=20,base_bottom_type=base_bottom_type_open) difference() {
+    fn_mult = (case_crn_r > 50 ? 4 : 1);
+
     union() {
         translate([0,0,base_z]) difference() {
-            cylinder_bev(case_crn_r,base_hgt,bev_m,bev_m,case_crn_vertices);
+            cylinder_bev(case_crn_r,base_hgt,bev_m,bev_m,case_crn_vertices,$fn=$fn*fn_mult);
             
             if(base_bottom_type != base_bottom_type_solid) {
                 case_crn_inside_r = base_crn_inside_r();
                 case_crn_inside_inset = base_crn_inside_inset();
 
                 if(base_bottom_lip_inset > 0) {
-                    translate([0,0,base_hgt]) cylinder_bev_co_blind_downwards(case_crn_inside_r,base_hgt-base_bottom_skin_thk,bev_m,bev_m,0,case_crn_vertices-outset_to_trans(case_crn_inside_inset));
+                    translate([0,0,base_hgt]) cylinder_bev_co_blind_downwards(case_crn_inside_r,base_hgt-base_bottom_skin_thk,bev_m,bev_m,0,case_crn_vertices-outset_to_trans(case_crn_inside_inset),$fn=$fn*fn_mult);
 
                     case_bottom_lip_crn_inside_r = base_bottom_lip_crn_inside_r();
                     case_bottom_lip_crn_inside_inset = base_bottom_lip_crn_inside_inset();
 
-                    cylinder_bev_co_through(case_bottom_lip_crn_inside_r,base_bottom_skin_thk,bev_m,bev_s,0,case_crn_vertices-outset_to_trans(case_bottom_lip_crn_inside_inset));
+                    cylinder_bev_co_through(case_bottom_lip_crn_inside_r,base_bottom_skin_thk,bev_m,bev_s,0,case_crn_vertices-outset_to_trans(case_bottom_lip_crn_inside_inset),$fn=$fn*fn_mult);
                 } else {
-                    cylinder_bev_co_through(case_crn_inside_r,base_hgt,bev_m,bev_m,0,case_crn_vertices-outset_to_trans(case_crn_inside_inset));
+                    cylinder_bev_co_through(case_crn_inside_r,base_hgt,bev_m,bev_m,0,case_crn_vertices-outset_to_trans(case_crn_inside_inset),$fn=$fn*fn_mult);
                 }
             }
 
@@ -57,7 +63,7 @@ module template_part_base(part_name=part_base,base_z=0,base_hgt=20,base_bottom_t
         }
 
         if(base_bottom_type == base_bottom_type_open_with_trigrid) translate([0,0,base_z]) difference() {
-            cylinder_bev(case_crn_r,base_bottom_grid_thk,bev_m,bev_m,case_crn_vertices);
+            cylinder_bev(case_crn_r,base_bottom_grid_thk,bev_m,bev_m,case_crn_vertices,$fn=$fn*fn_mult);
 
             translate(base_bottom_grid_offset) let(trigrid_r=0.5,trigrid_hh=base_bottom_grid_size,extent=max(case_dim.x,case_dim.y)) {
                 translate([0,0,base_bottom_grid_thk]) trigrid_co_blind_downwards(trigrid_r+(4-w6)/2,trigrid_hh,extent,base_bottom_grid_thk-base_bottom_skin_thk,bev_m,bev_m);
@@ -70,7 +76,7 @@ module template_part_base(part_name=part_base,base_z=0,base_hgt=20,base_bottom_t
         }
 
         if(base_bottom_type == base_bottom_type_closed_with_trigrid) translate([0,0,base_z]) difference() {
-            cylinder_bev(case_crn_r,base_bottom_grid_thk,bev_m,bev_m,case_crn_vertices);
+            cylinder_bev(case_crn_r,base_bottom_grid_thk,bev_m,bev_m,case_crn_vertices,$fn=$fn*fn_mult);
 
             grid_hgt = 2;
             translate(base_bottom_grid_offset) let(trigrid_r=0.5,trigrid_hh=base_bottom_grid_size,extent=max(case_dim.x,case_dim.y)) {
@@ -84,7 +90,7 @@ module template_part_base(part_name=part_base,base_z=0,base_hgt=20,base_bottom_t
 
         if(bottom_base_antiwarp_grid && (base_bottom_type == base_bottom_type_closed || base_bottom_type == base_bottom_type_closed_with_trigrid)) {
             translate([0,0,base_z]) intersection() {
-                cylinder_bev(case_crn_r,base_bottom_skin_thk,bev_m,0,case_crn_vertices);
+                cylinder_bev(case_crn_r,base_bottom_skin_thk,bev_m,0,case_crn_vertices,$fn=$fn*fn_mult);
                 let(trigrid_r=0.2+0.1,trigrid_hh=base_bottom_grid_size,extent=max(case_dim.x,case_dim.y)) {
                     let(trigrid_co_h=0.2,bev_btm=0.2,bev_top=0) {
                         trigrid_trans(trigrid_r,trigrid_hh,extent) {
@@ -98,7 +104,7 @@ module template_part_base(part_name=part_base,base_z=0,base_hgt=20,base_bottom_t
             
         intersection() {
             features(part_name,operation_union);
-            translate([0,0,base_z]) cylinder_bev(case_crn_r,base_hgt,bev_m,bev_m,case_crn_vertices);
+            translate([0,0,base_z]) cylinder_bev(case_crn_r,base_hgt,bev_m,bev_m,case_crn_vertices,$fn=$fn*fn_mult);
         }
 
         features(part_name,operation_union_nonintersect);
@@ -109,7 +115,8 @@ module template_part_base(part_name=part_base,base_z=0,base_hgt=20,base_bottom_t
 }
 
 module base_with_shoulders_bev(crn_r=case_crn_r,crn_inset=0,shape_hgt=6,bev_btm=bev_m,bev_top=bev_m) {
-    case_crn_vertices = xyz_to_trans(case_dim/2)-outset_to_trans(crn_r+crn_inset);
+    // case_crn_vertices = xyz_to_trans(case_dim/2)-outset_to_trans(crn_r+crn_inset);
+    case_crn_vertices = case_crn_vertices-outset_to_trans(-case_crn_r+crn_r+crn_inset);
     shoulder_crn_vertices = vec_to_array([0,case_dim.y/2,0],4)+xyz_to_trans([case_dim.x,case_shoulder_len,0]/2+[case_shoulder_wid,0,0],attach_bottom)-outset_xxyy_to_trans(1,1,0,1)*(crn_r+crn_inset);
 
     cylinder_bev(crn_r,shape_hgt,bev_btm,bev_top,case_crn_vertices);
@@ -119,7 +126,8 @@ module base_with_shoulders_bev(crn_r=case_crn_r,crn_inset=0,shape_hgt=6,bev_btm=
 }
 
 module base_with_shoulders_bev_co_through(crn_r=case_crn_r,crn_inset=0,shape_hgt=6,bev_btm=bev_m,bev_top=bev_m) {
-    case_crn_vertices = xyz_to_trans(case_dim/2)-outset_to_trans(crn_r+crn_inset);
+    // case_crn_vertices = xyz_to_trans(case_dim/2)-outset_to_trans(crn_r+crn_inset);
+    case_crn_vertices = case_crn_vertices-outset_to_trans(-case_crn_r+crn_r+crn_inset);
     shoulder_crn_vertices = vec_to_array([0,case_dim.y/2,0],4)+xyz_to_trans([case_dim.x,case_shoulder_len,0]/2+[case_shoulder_wid,0,0],attach_bottom)-outset_xxyy_to_trans(1,1,0,1)*(crn_r+crn_inset);
 
     cylinder_bev_co_through(crn_r,shape_hgt,bev_btm,bev_top,0,case_crn_vertices);
@@ -129,7 +137,8 @@ module base_with_shoulders_bev_co_through(crn_r=case_crn_r,crn_inset=0,shape_hgt
 }
 
 module base_with_shoulders_bev_co_blind_downwards(crn_r=case_crn_r,crn_inset=0,shape_hgt=6,bev_btm=bev_m,bev_top=bev_m) {
-    case_crn_vertices = xyz_to_trans(case_dim/2)-outset_to_trans(crn_r+crn_inset);
+    // case_crn_vertices = xyz_to_trans(case_dim/2)-outset_to_trans(crn_r+crn_inset);
+    case_crn_vertices = case_crn_vertices-outset_to_trans(-case_crn_r+crn_r+crn_inset);
     shoulder_crn_vertices = vec_to_array([0,case_dim.y/2,0],4)+xyz_to_trans([case_dim.x,case_shoulder_len,0]/2+[case_shoulder_wid,0,0],attach_bottom)-outset_xxyy_to_trans(1,1,0,1)*(crn_r+crn_inset);
 
     cylinder_bev_co_blind_downwards(crn_r,shape_hgt,bev_btm,bev_top,0,case_crn_vertices);
@@ -138,10 +147,41 @@ module base_with_shoulders_bev_co_blind_downwards(crn_r=case_crn_r,crn_inset=0,s
     translate([0,case_dim.y/2-case_shoulder_len,0]) reflect_x() let(step_h0=case_dim.x/2,step_h1=step_h0+case_shoulder_wid,step_l_in=case_shoulder_step_len,round_r0=2,round_r1=case_shoulder_r) round_step_center_h1_child(step_h0,step_h1,step_l_in,round_r0,round_r1) round_step_3d_co_blind_downwards(step_h0-crn_inset,step_h1-crn_inset,step_l_in,round_r0+crn_inset,round_r1-crn_inset,shape_hgt,bev_btm,bev_top);
 }
 
+
+module base_with_shoulders_bev_rad(crn_r=case_crn_r,crn_inset=0,shape_hgt=6,bev_btm=bev_m,bev_top=bev_m) {
+    case_crn_vertices = case_crn_vertices-outset_to_trans(-case_crn_r+crn_r+crn_inset);
+    shoulder_crn_vertices = vec_to_array([0,case_dim.y/2,0],4)+xyz_to_trans([case_dim.x,case_shoulder_len,0]/2+[case_shoulder_wid,0,0],attach_bottom)-outset_xxyy_to_trans(1,1,0,1)*(crn_r+crn_inset);
+
+    cylinder_bev_rad(crn_r,shape_hgt,bev_btm,bev_top,case_crn_vertices);
+    cylinder_bev_rad(crn_r,shape_hgt,bev_btm,bev_top,shoulder_crn_vertices);
+
+    translate([0,case_dim.y/2-case_shoulder_len,0]) reflect_x() let(step_h0=case_dim.x/2,step_h1=step_h0+case_shoulder_wid,step_l_in=case_shoulder_step_len,round_r0=2,round_r1=case_shoulder_r) round_step_center_h1_child(step_h0,step_h1,step_l_in,round_r0,round_r1) round_step_3d_rad(step_h0-crn_inset,step_h1-crn_inset,step_l_in,round_r0+crn_inset,round_r1-crn_inset,shape_hgt,bev_btm,bev_top);
+}
+
 module template_part_base_with_shoulders(part_name=part_base,base_z=0,base_hgt=20,base_bottom_type=base_bottom_type_open) difference() {
     union() {
         translate([0,0,base_z]) difference() {
-            base_with_shoulders_bev(case_crn_r,0,base_hgt,bev_m,bev_m);
+            if(base_format == base_format_normal) base_with_shoulders_bev(case_crn_r,0,base_hgt,bev_m,bev_m);
+
+            if(base_format == base_format_radio) {
+                intersection() {
+                    union() {
+                        base_with_shoulders_bev(case_crn_r,0,base_hgt,bev_m,bev_m);
+
+                        cylinder_bev(2,base_hgt,bev_m,bev_m,case_crn_vertices(case_dim,2)+outset_xxyy_to_trans(0,0,50,0));
+
+                        cylinder_bev(2,base_hgt,bev_m,bev_m,case_crn_vertices(case_dim,2)+outset_xxyy_to_trans(case_shoulder_wid,case_shoulder_wid,-(case_dim.y-case_shoulder_len),50));
+                    }
+
+                    translate([0,-case_dim.y/2,0]) rotate([-90,0,0]) {
+                        cylinder_bev(2,case_dim.y,bev_m,bev_m,xyz_to_trans([case_dim.x/2,100,0])-outset_to_trans(2));
+
+                        translate([0,0,(case_dim.y-case_shoulder_len)-case_shoulder_step_len]) cylinder_bev(2,case_shoulder_len+case_shoulder_step_len,bev_m,bev_m,xyz_to_trans([case_dim.x/2+case_shoulder_wid,100,0])-outset_to_trans(2));
+                    }
+
+                    cylinder_bev(2,base_hgt,bev_m,bev_m,case_crn_vertices(case_dim,2)+outset_xxyy_to_trans(50,50,0,0));
+                }
+            }
             
             if(base_bottom_type != base_bottom_type_solid) {
                 case_crn_inside_r = base_crn_inside_r();
@@ -164,18 +204,18 @@ module template_part_base_with_shoulders(part_name=part_base,base_z=0,base_hgt=2
             }
         }
 
-        // if(base_bottom_type == base_bottom_type_open_with_trigrid) translate([0,0,base_z]) difference() {
-        //     cylinder_bev(case_crn_r,base_bottom_grid_thk,bev_m,bev_m,case_crn_vertices);
+        if(base_bottom_type == base_bottom_type_open_with_trigrid) translate([0,0,base_z]) difference() {
+            base_with_shoulders_bev(case_crn_r,0,base_bottom_grid_thk,bev_m,bev_m);
 
-        //     translate(base_bottom_grid_offset) let(trigrid_r=0.5,trigrid_hh=base_bottom_grid_size,extent=max(case_dim.x,case_dim.y)) {
-        //         translate([0,0,base_bottom_grid_thk]) trigrid_co_blind_downwards(trigrid_r+(4-w6)/2,trigrid_hh,extent,base_bottom_grid_thk-base_bottom_skin_thk,bev_m,bev_m);
-        //         let(trigrid_co_h=base_bottom_skin_thk,bev_btm=bev_m,bev_top=bev_s) {
-        //             trigrid_trans(trigrid_r,trigrid_hh,extent) {
-        //                 cylinder_bev_co_through(trigrid_r,trigrid_co_h,bev_btm,bev_top,0,trigrid_triangle_points(trigrid_r,trigrid_hh,4));
-        //             }
-        //         }
-        //     }
-        // }
+            translate(base_bottom_grid_offset) let(trigrid_r=0.5,trigrid_hh=base_bottom_grid_size,extent=max(case_dim.x,case_dim.y)) {
+                translate([0,0,base_bottom_grid_thk]) trigrid_co_blind_downwards(trigrid_r+(4-w6)/2,trigrid_hh,extent,base_bottom_grid_thk-base_bottom_skin_thk,bev_m,bev_m);
+                let(trigrid_co_h=base_bottom_skin_thk,bev_btm=bev_m,bev_top=bev_s) {
+                    trigrid_trans(trigrid_r,trigrid_hh,extent) {
+                        cylinder_bev_co_through(trigrid_r,trigrid_co_h,bev_btm,bev_top,0,trigrid_triangle_points(trigrid_r,trigrid_hh,4));
+                    }
+                }
+            }
+        }
 
         // if(base_bottom_type == base_bottom_type_closed_with_trigrid) translate([0,0,base_z]) difference() {
         //     cylinder_bev(case_crn_r,base_bottom_grid_thk,bev_m,bev_m,case_crn_vertices);
@@ -970,3 +1010,379 @@ module template_feature_base_nodemcu_v1(part,operation,boss_hgt=6,feature_align_
     }
 }
 
+module template_feature_base_usb_pd_trigger(part,operation,boss_hgt=6,feature_align_to_case=feature_align_to_case_center,position_inset=clr_pcb,position_adjust=[0,0,0],feature_rotate=0) {
+    pcb_dim = usb_pd_trigger_pcb_dim;
+    pcb_crn_r = usb_pd_trigger_pcb_crn_r;
+    pin_loc = usb_pd_trigger_pin_loc;
+    screw_trans = usb_pd_trigger_screw_trans;
+    top_component_trans = usb_pd_trigger_top_component_trans;
+    top_component_z = usb_pd_trigger_top_component_z;
+
+    feature_align_to_case(pcb_dim,feature_align_to_case,position_inset,position_adjust,feature_rotate) {
+        if(part == part_base && operation == operation_difference) {
+            usbc_module_intersect(pcb_dim,position_inset) template_aligned_feature_inverted_base(part,operation,boss_hgt,feature_align_to_case,position_inset,feature_rotate,pcb_dim,pcb_crn_r,pin_loc,screw_trans,top_component_trans,top_component_z);
+
+        } else {
+            template_aligned_feature_inverted_base(part,operation,boss_hgt,feature_align_to_case,position_inset,feature_rotate,pcb_dim,pcb_crn_r,pin_loc,screw_trans,top_component_trans,top_component_z);
+
+        }
+
+        if(part == part_base && operation == operation_difference) {
+            // for(it=esp32c3_supermini_reset_loc*ident_xyz(-1,1,0)) cylinder_bev_co_through(1.25,boss_hgt,bev_m,bev_m+pcb_dim.z,0,[it]);
+
+            // for(it=esp32c3_supermini_boot_loc*ident_xyz(-1,1,0)) cylinder_bev_co_through(0.5,boss_hgt,bev_m,bev_m+pcb_dim.z,0,vec_to_array(it,4)+xyz_to_trans([1,1,0]*1.25)-outset_to_trans(0.5));
+
+            // for(it=esp32c3_supermini_led_loc*ident_xyz(-1,1,0)) {
+            //     cylinder_bev_co_blind_downwards(1,boss_hgt-0.2,bev_m,bev_m+pcb_dim.z,0,[it+[0,0,boss_hgt]]);
+            //     // cylinder_bev_co_through(1,boss_hgt,bev_m,bev_m+pcb_dim.z,0,[it]);
+            // }
+
+             translate([0,0,boss_hgt]) usbc_module_flipped_port_intersect(pcb_dim,clr_pcb) {
+                translate([0,0,-pcb_dim.z]) mirror([0,0,1]) usbc_wall_co(pcb_dim,clr_pcb,w6,0);
+            }
+        }
+
+        template_aligned_feature_base_screws(part,operation,boss_hgt,pcb_dim,[feature_base_screw_align_bottom]);
+
+        if(part == part_base && operation == operation_placeholder) translate([0,0,boss_hgt-pcb_dim.z]) rotate([0,180,0]) {
+            usb_pd_trigger_placeholder();
+        }
+    }
+}
+
+
+module template_feature_battery_18650(part,operation,boss_hgt=base_hgt,feature_align_to_case=feature_align_to_case_center,position_inset=0,position_adjust=[0,0,0],feature_rotate=0) {
+    template_feature_battery(art,operation,boss_hgt,feature_align_to_case,position_inset,position_adjust,feature_rotate,battery_18650_r,battery_18650_hgt);
+}
+
+module template_feature_battery_21700(part,operation,boss_hgt=base_hgt,feature_align_to_case=feature_align_to_case_center,position_inset=0,position_adjust=[0,0,0],feature_rotate=0) {
+    template_feature_battery(part,operation,boss_hgt,feature_align_to_case,position_inset,position_adjust,feature_rotate,battery_21700_r,battery_21700_hgt);
+}
+
+module template_feature_battery(part,operation,boss_hgt=base_hgt,feature_align_to_case=feature_align_to_case_center,position_inset=0,position_adjust=[0,0,0],feature_rotate=0,battery_r=battery_18650_r,battery_hgt=battery_18650_hgt) {
+    depth_in_face = 0;
+
+    clr_battery = clr_free;
+    clr_battery_axial = clr_battery+1;
+
+    // boss_hgt = base_hgt;
+    terminal_boss_hgt = depth_in_face+boss_hgt-max(7,battery_r+clr_battery+6.6);
+
+    battery_center_dep = -depth_in_face+battery_r+clr_battery;
+
+    terminal_dim = [5,13.5,0];
+    terminal_clr_dim = terminal_dim+[0,-7.5,0];
+
+    terminal_screw_trans = list_y_to_vec([-1,1]*(battery_hgt/2+terminal_dim.y-2.8));
+
+    feature_dim = ([battery_r,battery_hgt/2+clr_battery_axial-clr_battery,0]*2+[1,1,0]*(clr_battery+w6))*rotation_matrix(-feature_rotate);
+
+    feature_align_to_case(feature_dim,feature_align_to_case,position_inset,position_adjust,feature_rotate) {
+        if(part == part_base) {
+            if(operation == operation_union) {
+                difference() {
+                    union() {
+                        base_cylinder_bev(clr_battery+w6,boss_hgt,bev_m,bev_m,xyz_to_trans([battery_r,battery_hgt/2+clr_battery_axial-clr_battery,0]));
+                    }
+                    cylinder_bev_co_through(0,boss_hgt,0,bev_m,clr_battery,xyz_to_trans([0,battery_hgt/2+clr_battery_axial-clr_battery,0]+[(battery_r+clr_battery)*sin(30),0,0]));
+                }
+                
+                difference() {
+                    union() {
+                        base_cylinder_bev(clr_close+w6,boss_hgt,bev_m,bev_m,xyz_to_trans([terminal_clr_dim.x/2,battery_hgt/2,0]+[0,terminal_clr_dim.y,0]));
+                        base_cylinder_bev(1.25+w6,terminal_boss_hgt,bev_m,bev_m,terminal_screw_trans);
+                    }
+
+                    for(it=terminal_screw_trans) translate(it+[0,0,terminal_boss_hgt]) {
+                        //clearance for screw and crimp terminal
+                        cylinder_bev(4+clr_close,4+4,bev_s,4);
+                    }
+                    cylinder_bev_co_through(0,boss_hgt,0,bev_m,clr_battery,xyz_to_trans([0,battery_hgt/2+clr_battery_axial-clr_battery,0]+[(battery_r+clr_battery)*sin(30),0,0]));
+                }
+            }
+            
+            if(operation == operation_difference) {
+                translate([0,0,boss_hgt]) cylinder_bev_co_blind_downwards(0,battery_center_dep,0,bev_m,clr_battery,xyz_to_trans([battery_r,battery_hgt/2+clr_battery_axial-clr_battery,0]));
+
+                translate([0,0,boss_hgt-battery_center_dep]) rotate([-90,0,0]) translate([0,0,-battery_hgt/2-clr_battery_axial]) cylinder_bev_rad(battery_r+clr_battery,battery_hgt+2*clr_battery_axial,clr_battery,clr_battery);
+
+                cylinder_bev_co_through(0,boss_hgt,bev_m,bev_m,clr_battery,xyz_to_trans([0,battery_hgt/2+clr_battery_axial-clr_battery,0]+[(battery_r+clr_battery)*sin(30),0,0]));
+
+                translate([0,0,boss_hgt]) cylinder_bev_co_blind_downwards(0,boss_hgt-terminal_boss_hgt,min(bev_s,clr_close),bev_m,clr_close,xyz_to_trans([terminal_clr_dim.x/2,battery_hgt/2+terminal_clr_dim.y,0]));
+
+                translate([0,0,terminal_boss_hgt]) cylinder_bev(clr_close,8,min(bev_s,clr_close),min(bev_s,clr_close),xyz_to_trans([terminal_clr_dim.x/2,battery_hgt/2+terminal_dim.y-2.8,0]));
+
+                reflect_y() reflect_x() translate(-[terminal_dim.x/2+clr_close,battery_hgt/2+clr_battery_axial,0]+[-1,-1,0]+[0,0,terminal_boss_hgt]) rotate_extrude(angle=90) polygon([
+                    [4,-0.01],
+                    [1+bev_s,-0.01],
+                    [1,bev_s],
+                    [1,boss_hgt-terminal_boss_hgt-bev_m],
+                    [1-bev_m,boss_hgt-terminal_boss_hgt+0.01],
+                    [4,boss_hgt-terminal_boss_hgt+0.01],
+                ]);
+            }
+
+            if(operation == operation_placeholder) {
+                translate([0,0,boss_hgt-battery_center_dep]) rotate([90,0,0]) battery_placeholder(battery_r,battery_hgt);
+            }
+        }
+
+        for(it=terminal_screw_trans) {
+            // bom_item(part,operation,str("5231 battery spring contact"));
+            // let(screw_len=6) bom_item(part,operation,str("M3 x ",screw_len,"mm self-tapping flat-end plastic screw"));
+
+            if(part == part_base) translate(it) {
+                if(operation == operation_difference) {
+                    if(terminal_boss_hgt >= 8+0.8) {
+                        translate([0,0,terminal_boss_hgt])cylinder_bev_co_blind_downwards(1.25,8,0.5,bev_m);
+                    } else {
+                        cylinder_bev_co_through(1.25,terminal_boss_hgt,bev_m,bev_m);
+                    }
+
+                    translate([0,0,terminal_boss_hgt]) {
+                        //clearance for screw and crimp terminal
+                        cylinder_bev(3+clr_close,4+3,bev_s,3);
+                        //clearance for contact spring
+                        cylinder_bev(clr_close,4,min(bev_s,clr_close),min(bev_s,clr_close),xyz_to_trans([terminal_dim.x,2.8,0]/2,ident_xyz(0,sign(it.y),0)));
+                    }
+                }
+
+                // if(operation == operation_placeholder) translate([0,0,terminal_boss_hgt]) material_stainless_steel() screw_m3_torx_placeholder(6);
+                if(operation == operation_placeholder) translate([0,0,terminal_boss_hgt]) rotate([0,0,it.y>0?0:180]) material_nickel() springterminal5231_placeholder() material_brass() washer_m3() material_stainless_steel() screw_m3_torx_placeholder(6);
+            }
+        }
+
+        // if(part == part_tray && operation == operation_difference) translate([0,0,tray_z]) {
+        //     cylinder_bev_co_through(clr_free+w6,tray_hgt,bev_m,bev_m,clr_loose,xyz_to_trans([battery_r,battery_hgt/2+clr_battery_axial-clr_battery,0]));
+
+        //     cylinder_bev_co_through(clr_free+w6,tray_hgt,bev_m,bev_m,clr_loose,xyz_to_trans([terminal_clr_dim.x/2,battery_hgt/2,0]+[0,terminal_clr_dim.y,0]));
+
+        //     if(terminal_boss_hgt+4 > tray_z + 1) cylinder_bev_co_through(max(1.25+w6,3),terminal_boss_hgt+4-tray_z,bev_m,0,clr_loose,terminal_screw_trans);
+        // }
+
+        // //finger holes
+        // if(part == part_base) {
+        //     fingerhole_r = 10;
+        //     fingerhole_dep = 16;
+        //     fingerhole_crn_trans = list_x_to_vec([0,battery_r+5]);
+
+        //     if(operation == operation_union) cylinder_bev(fingerhole_r+w6,boss_hgt,bev_m,bev_m,fingerhole_crn_trans);
+        //     if(operation == operation_difference) intersection() {
+        //         translate([0,0,boss_hgt]) {
+        //             cylinder_bev_co_blind_downwards(fingerhole_r,fingerhole_dep-fingerhole_r,0,bev_m,0,fingerhole_crn_trans);
+        //             cylinder_bev_rad_co_blind_downwards(fingerhole_r,fingerhole_dep,fingerhole_r,0,0,fingerhole_crn_trans);
+
+        //             hull() for(ib=[0,bev_m]) intersection() {
+        //                 cylinder_bev_rad_co_blind_downwards(fingerhole_r+ib,fingerhole_dep,fingerhole_r,0,0,fingerhole_crn_trans);
+        //                 rotate([-90,0,0]) translate([0,0,-battery_hgt/2-clr_battery_axial]) cylinder_bev(battery_r+clr_battery+(bev_m-ib),battery_hgt+2*clr_battery_axial,0,0,list_y_to_vec([0,battery_center_dep]));
+        //             }
+        //         }
+        //         translate(-[0,1,0]*100) cube([2,2,2]*100);
+        //     }
+        // }
+    }
+}
+
+
+module template_feature_battery_multiple(part,operation,boss_hgt=base_hgt,feature_align_to_case=feature_align_to_case_center,position_inset=0,position_adjust=[0,0,0],feature_rotate=0) {
+    battery_r = battery_21700_r;
+    battery_hgt = battery_21700_hgt;
+
+    depth_in_face = 0;
+
+    clr_battery = clr_free;
+    clr_battery_axial = clr_battery+1;
+
+    // boss_hgt = base_hgt;
+    terminal_boss_hgt = depth_in_face+boss_hgt-max(7,battery_r+clr_battery+6.6);
+
+    battery_center_dep = -depth_in_face+battery_r+clr_battery;
+
+    terminal_dim = [5,13.5,0];
+    terminal_clr_dim = terminal_dim+[0,-7.5,0];
+
+    terminal_screw_trans = list_y_to_vec([-1,1]*(battery_hgt/2+terminal_dim.y-2.8));
+
+    feature_dim = ([battery_r,battery_hgt/2+clr_battery_axial-clr_battery,0]*2+[1,1,0]*(clr_battery+w6))*rotation_matrix(-feature_rotate);
+
+    cell_n = (part == part_base_lower ? 8 : 0) + (part == part_base ? 6 : 0);
+    cell_trans = [for(i=[-(cell_n-1)/2:(cell_n-1)/2]) [i*(battery_r*2+clr_battery),0,0]];
+
+    feature_align_to_case(feature_dim,feature_align_to_case,position_inset,position_adjust,feature_rotate) translate([battery_r+clr_battery/2,0,base_hgt]*(part == part_base ? 1 : 0)) {
+        if(part == part_base_lower || part == part_base) {
+            if(operation == operation_union) {
+                for(itx=cell_trans) translate(itx) difference() {
+                    union() {
+                        base_cylinder_bev(clr_battery+w6,boss_hgt,bev_m,bev_m,xyz_to_trans([battery_r,battery_hgt/2+clr_battery_axial-clr_battery,0]));
+                    }
+                    cylinder_bev_co_through(0,boss_hgt,0,bev_m,clr_battery,xyz_to_trans([0,battery_hgt/2+clr_battery_axial-clr_battery,0]+[(battery_r+clr_battery)*sin(30),0,0]));
+                }
+                
+                for(itx=cell_trans) translate(itx) difference() {
+                    union() {
+                        base_cylinder_bev(clr_close+w6,boss_hgt,bev_m,bev_m,xyz_to_trans([terminal_clr_dim.x/2,battery_hgt/2,0]+[0,terminal_clr_dim.y,0]));
+                        base_cylinder_bev(1.25+w6,terminal_boss_hgt,bev_m,bev_m,terminal_screw_trans);
+                    }
+
+                    for(it=terminal_screw_trans) translate(it+[0,0,terminal_boss_hgt]) {
+                        //clearance for screw and crimp terminal
+                        cylinder_bev(4+clr_close,4+4,bev_s,4);
+                    }
+                    cylinder_bev_co_through(0,boss_hgt,0,bev_m,clr_battery,xyz_to_trans([0,battery_hgt/2+clr_battery_axial-clr_battery,0]+[(battery_r+clr_battery)*sin(30),0,0]));
+                }
+            }
+            
+            if(operation == operation_difference) for(itx=cell_trans) translate(itx) {
+                translate([0,0,boss_hgt]) cylinder_bev_co_blind_downwards(0,battery_center_dep,0,bev_m,clr_battery,xyz_to_trans([battery_r,battery_hgt/2+clr_battery_axial-clr_battery,0]));
+
+                if(itx != cell_trans[0] && itx != cell_trans[len(cell_trans)-1]) translate([0,0,boss_hgt]) cylinder_bev_co_blind_downwards(0,battery_center_dep+5,min(bev_m,clr_battery),bev_m,clr_battery,xyz_to_trans([battery_r,battery_hgt/2+clr_battery_axial-clr_battery,0]+[battery_r,0,0]));
+
+                translate([0,0,boss_hgt-battery_center_dep]) rotate([-90,0,0]) translate([0,0,-battery_hgt/2-clr_battery_axial]) cylinder_bev_rad(battery_r+clr_battery,battery_hgt+2*clr_battery_axial,clr_battery,clr_battery);
+
+                cylinder_bev_co_through(0,boss_hgt,bev_m,bev_m,clr_battery,xyz_to_trans([0,battery_hgt/2+clr_battery_axial-clr_battery,0]+[(battery_r+clr_battery)*sin(30),0,0]));
+
+                translate([0,0,boss_hgt]) cylinder_bev_co_blind_downwards(0,boss_hgt-terminal_boss_hgt,min(bev_s,clr_close),bev_m,clr_close,xyz_to_trans([terminal_clr_dim.x/2,battery_hgt/2+terminal_clr_dim.y,0]));
+
+                translate([0,0,terminal_boss_hgt]) cylinder_bev(clr_close,8,min(bev_s,clr_close),min(bev_s,clr_close),xyz_to_trans([terminal_clr_dim.x/2,battery_hgt/2+terminal_dim.y-2.8,0]));
+
+                reflect_y() reflect_x() translate(-[terminal_dim.x/2+clr_close,battery_hgt/2+clr_battery_axial,0]+[-1,-1,0]+[0,0,terminal_boss_hgt]) rotate_extrude(angle=90) polygon([
+                    [4,-0.01],
+                    [1+bev_s,-0.01],
+                    [1,bev_s],
+                    [1,boss_hgt-terminal_boss_hgt-bev_m],
+                    [1-bev_m,boss_hgt-terminal_boss_hgt+0.01],
+                    [4,boss_hgt-terminal_boss_hgt+0.01],
+                ]);
+            }
+
+            if(operation == operation_placeholder) {
+                translate([0,0,boss_hgt-battery_center_dep]) rotate([90,0,0]) battery_placeholder(battery_r,battery_hgt);
+            }
+        }
+
+        for(itx=cell_trans) translate(itx) for(it=terminal_screw_trans) {
+            // bom_item(part,operation,str("5231 battery spring contact"));
+            // let(screw_len=6) bom_item(part,operation,str("M3 x ",screw_len,"mm self-tapping flat-end plastic screw"));
+
+            if(part == part_base_lower || part == part_base) translate(it) {
+                if(operation == operation_difference) {
+                    if(terminal_boss_hgt >= 8+0.8) {
+                        translate([0,0,terminal_boss_hgt])cylinder_bev_co_blind_downwards(1.25,8,0.5,bev_m);
+                    } else {
+                        cylinder_bev_co_through(1.25,terminal_boss_hgt,bev_m,bev_m);
+                    }
+
+                    translate([0,0,terminal_boss_hgt]) {
+                        //clearance for screw and crimp terminal
+                        cylinder_bev(3+clr_close,4+3,bev_s,3);
+                        //clearance for contact spring
+                        cylinder_bev(clr_close,4,min(bev_s,clr_close),min(bev_s,clr_close),xyz_to_trans([terminal_dim.x,2.8,0]/2,ident_xyz(0,sign(it.y),0)));
+                    }
+                }
+
+                // if(operation == operation_placeholder) translate([0,0,terminal_boss_hgt]) material_stainless_steel() screw_m3_torx_placeholder(6);
+                if(operation == operation_placeholder) translate([0,0,terminal_boss_hgt]) rotate([0,0,it.y>0?0:180]) material_nickel() springterminal5231_placeholder() material_brass() washer_m3() material_stainless_steel() screw_m3_torx_placeholder(6);
+            }
+        }
+    }
+}
+
+module template_feature_base_battery_screws(part,operation) {
+    heatset_r1 = (6.3-0.7)/2;
+    heatset_r2 = 7.1/2;
+    heatset_h = 5.8+1;
+    heatset_h2 = 0.9;
+
+    feature_align_to_case([0,0,0],feature_align_to_case_bottom,0,[0,0,0],0) {
+        translate([0,0,base_hgt/2]) rotate([-90,0,0]) translate([0,0,-case_wall_thk]) {
+            if(part == part_base) {
+                if(operation == operation_union_nonintersect) difference() {
+                    //external protrusions for the heatset inserts
+                    reflect_x() translate([case_dim.x/2,0,0]) {
+                        let(round_r0=4,round_r1=heatset_r1+w6,step_h0=10,step_h1=10+round_r1,step_l_in=0) translate([-step_h0,0,0]) {
+                            reflect_y() round_step_center_h1_child(step_h0,step_h1,step_l_in,round_r0,round_r1) round_step_3d(step_h0,step_h1,step_l_in,round_r0,round_r1,heatset_h+5,bev_m,0);
+                            intersection() {
+                                translate([0,0,heatset_h+5]) rotate([0,90,0]) round_step_area(step_h0,step_h1,0,step_l_in,round_r0,round_r1,[[0,0,0]]);
+                                translate(-[1,1,0]*50+[0,0,bev_m]) cube([2,2,2]*50);
+                            }
+                        }
+                    }
+                    cylinder_bev_co_through(2,base_hgt,0.01,0.01,-bev_m,xyz_to_trans(case_dim/2)-outset_to_trans(2));
+                }
+
+                reflect_x() translate([case_dim.x/2,0,0]) {
+                    //internal protrusions for the heatset inserts
+                    if(operation == operation_union) {
+                        cylinder_bev(heatset_r2+w6,heatset_h+w6,bev_m,bev_m,[[0,0,0],[1,-tan(45),0],[1,tan(45),0]]*20*ident_xyz(1,1,1));
+                        translate([0,0,heatset_h+w6]) cylinder_bev(2+clr_close+w6,5,bev_m,bev_m,[[0,0,0],[1,-tan(45),0],[1,tan(45),0]]*20*ident_xyz(1,1,1));
+                    }
+            
+                    //cutout for the heatset inserts
+                    if(operation == operation_difference) {
+                        translate([0,0,heatset_h2]) cylinder_oh_bev_co_blind_upwards(heatset_r1,-heatset_h2+heatset_h,bev_s,bev_s,0,[[0,0,0]],0,true);
+                        cylinder_oh_bev_co_blind_upwards(heatset_r2,heatset_h2,bev_m,bev_s,0,[[0,0,0]],0,true);
+
+                        translate([0,0,heatset_h]) cylinder_oh_bev_co_blind_upwards(2,5,bev_s,bev_m,clr_close,[[0,0,0]],0,true);
+                    }
+            
+                    //placeholders for the heatset inserts
+                    if(operation == operation_placeholder) {
+                        material_brass() difference() {
+                            union() {
+                                cylinder_bev(7.1/2,0.9,bev_s,bev_s);
+                                translate([0,0,0.9]) cylinder_bev_stud(6.3/2,-0.9+5.8,bev_s,bev_s);
+                            }
+                            cylinder_bev_co_through(2,5.8,bev_s,bev_s);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // if(part == part_mcu_tray) {
+    //     reflect_x() translate([body_wid/2,0,0]) {
+    //         if(operation == operation_difference) {
+    //             cylinder_bev(heatset_r2+w6+clr_free,heatset_h+w6+clr_free,bev_m,bev_m,[[0,0,0],[1,-tan(45),0],[1,tan(45),0]]*20*ident_xyz(1,1,1));
+    //             translate([0,0,heatset_h+w6]) cylinder_bev(2+clr_close+w6+clr_free,5+clr_free,bev_m,bev_m,[[0,0,0],[1,-tan(45),0],[1,tan(45),0]]*20*ident_xyz(1,1,1));
+    //         }
+    //     }
+    // }
+}
+
+module template_feature_base_battery_connector(part,operation) {
+    feature_align_to_case([0,0,0],feature_align_to_case_bottom,0,[0,0,0],0) {
+        translate([0,0,base_hgt/2]) rotate([-90,0,0]) translate([0,0,-case_wall_thk]) {
+            if(part == part_base) {
+                if(operation == operation_union) {
+                    cylinder_bev(13.5/2+4,4,0,4-case_wall_thk);
+                }
+                if(operation == operation_difference) {
+                    translate([0,0,4]) cylinder_oh_bev_co_blind_downwards(13.5/2,4-(4.2-(4-1.85)),bev_s,bev_m,clr_close,[[0,0,0]],0,true);
+                    cylinder_oh_bev_co_through(12.6/2,4.2-2,bev_m,bev_s,clr_close,[[0,0,0]],0,true);
+                }
+                if(operation == operation_placeholder) {
+                    translate([0,0,-(4-1.85)]) rotate([0,180,0]) magnetic_connector_circular_4p_male();
+                }
+
+                // for(it=list_x_to_vec([-1,1]*(13.5/2+clr_close+w6+clr_close+3))) {
+                //     if(operation == operation_difference) {
+                //         cylinder_oh_bev_co_blind_upwards(3,body_bottom_thk-w4,bev_m,bev_s,clr_close,[it]);
+                //         cylinder_oh_bev_co_through(1.5,w4,bev_s,bev_m,clr_close,[it+[0,0,body_bottom_thk-w4]]);
+                //     }
+                //     if(operation == operation_placeholder) {
+                //         translate([0,0,body_bottom_thk-w4]) mirror([0,0,1]) screw_m3_torx_placeholder(8);
+                //     }
+                // }
+            }
+            if(!is_undef(part_tray) && part == part_tray) translate([0,0,case_wall_thk+tray_clr]) {
+                if(operation == operation_union) {
+                    cylinder_bev(13.5/2+4+(tray_clr+tray_wall_thk)*sin(22.5),4-case_wall_thk+tray_wall_thk,0,4-case_wall_thk);
+                }
+                if(operation == operation_difference) {
+                    cylinder_bev_co_blind_upwards(13.5/2+4+tray_clr*sin(22.5),4-case_wall_thk,0,4-case_wall_thk);
+                }
+            }
+        }
+    }
+}
