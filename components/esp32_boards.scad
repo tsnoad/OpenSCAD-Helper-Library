@@ -135,6 +135,22 @@ esp32s3_devkitc_1_alt_top_component_z = [
     3.2,
 ];
 
+module esp32s3_devkitc_1_alt_placeholder() {
+    pcb_dim = esp32s3_devkitc_1_alt_pcb_dim;
+    pcb_crn_r = esp32s3_devkitc_1_alt_pcb_crn_r;
+    pin_loc = esp32s3_devkitc_1_alt_pin_loc;
+
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+    for(x=esp32s3_devkitc_1_alt_usbc_x) translate([x,0,0]) usbc_placeholder(pcb_dim);
+
+    // for(it=esp32s3_devkit_neopixel_loc) translate(it) led5050_placeholder(4);
+
+    // for(it=concat(esp32s3_devkit_boot_loc,esp32s3_devkit_reset_loc)) translate(it) tactileswitch4x3_placeholder();
+
+    // translate(pcb_dim/2*ident_xyz(0,-1,0)+castellated_module_esp32s3wroom1_pcb_dim/2*ident_xyz(0,1,0)+[0,-esp32s3_devkit_antenna_outset,0]) rotate([0,0,180]) castellated_module_esp32s3wroom1_placeholder();
+}
+
 
 /*
  * ESP32-S3 Mini Nano

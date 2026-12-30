@@ -23,6 +23,22 @@ lxliscv2_top_component_z = [
     3.2,
 ];
 
+module lxliscv2_placeholder() {
+    pcb_dim = lxliscv2_pcb_dim;
+    pcb_crn_r = lxliscv2_pcb_crn_r;
+    pin_loc = [for(i=[0,2,3,4,6,7,8]) lxliscv2_pin_loc[i]];
+
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,[],pin_loc);
+    usbc_placeholder(pcb_dim);
+
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    for(it=[
+        (pcb_dim/2-[4,9.6,0])*ident_xyz(-1,1,0),
+        (pcb_dim/2-[5.2,9.6,0])*ident_xyz(-1,1,0),
+    ]) translate(it) rotate([0,0,90]) led1608_placeholder();
+}
+
 /**
  * LX LBC3 Mini Lithium Ion BMS with 5V output boost (1S)
  */
@@ -199,4 +215,40 @@ module mosfet_nchan_placeholder() {
     material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
 
     for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+}
+
+/**
+ * Mini 560 Pro DC/DC converter
+ */
+mini530pro_pcb_dim = [32.7,17.7,1.6];
+mini530pro_pcb_crn_r = 0;
+mini530pro_pin_loc = concat(
+    xyz_to_trans(mini530pro_pcb_dim/2-[2.2,1.9,0]),
+    xyz_to_trans(mini530pro_pcb_dim/2-[2.2,1.9,0]-[0,1,0]*2.54),
+    // [for(ix=[-2:-1]) for(iy=[2]) [ix,iy,0]*2.54],
+    // [for(ix=[1:2]) for(iy=[2:4]) [ix,iy,0]*2.54],
+    // [for(ix=[1:2]) for(iy=[-2]) [ix,iy,0]*2.54],
+);
+mini530pro_screw_trans = [];
+mini530pro_top_component_trans = let(pcb_dim=mini530pro_pcb_dim,pcb_crn_trans=xyz_to_trans(pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(7.3,6,3.3,0.9), //misc components
+    pcb_crn_trans-outset_xxyy_to_trans(16.8,5.7,0.6,5), //inductor
+    pcb_crn_trans-outset_xxyy_to_trans(0.5,0.5,6.1,6.1), //diodes
+    pcb_crn_trans-outset_xxyy_to_trans(5.9,19.2,2.3,11.6), //diode
+];
+mini530pro_top_component_z = [
+    1.6,
+    4,
+    1.8,
+    2.4,
+];
+
+module mini530pro_placeholder() {
+    pcb_dim = mini530pro_pcb_dim;
+    pcb_crn_r = mini530pro_pcb_crn_r;
+    pin_loc = mini530pro_pin_loc;
+    castellated_pin_loc = [for(i=[0:len(pin_loc)-1]) let(it=pin_loc[i]) it*ident_xyz(0,1,0)+[sign(it.x),0,0]*pcb_dim.x/2];
+
+    material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,[],concat(pin_loc,castellated_pin_loc));
+    for(it=pin_loc) pcb_hole_castellated_placeholder(pcb_dim,it,ident_xyz(sign(it.x)));
 }

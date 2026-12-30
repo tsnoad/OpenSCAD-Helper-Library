@@ -124,6 +124,21 @@ module lcd_ili9431_2_8_placeholder() {
     material_lcd() difference() {
         cylinder_bev(lcd_ili9431_2_8_window_crn_r+0.5,lcd_ili9431_2_8_display_hgt-0.5,0,0,lcd_ili9431_2_8_window_crn_trans);
     }
+
+    material_nickel() {
+        translate([0,0,-pcb_dim.z-0.05]) cylinder_bev(0.05,0.05,0.05,0,xyz_to_trans(pcb_dim/2)-outset_xxyy_to_trans(pcb_dim.x-3.2,1.3,21.9,27.9));
+        translate([0,0,-pcb_dim.z-0.05]) cylinder_bev(0.05,0.05,0.05,0,xyz_to_trans(pcb_dim/2)-outset_xxyy_to_trans(pcb_dim.x-17.5,14.8,24.4,27.9));
+
+
+        translate([pcb_dim.x/2-0.5,0,-pcb_dim.z]) rotate([0,-90,0]) {
+            sdslot_crn_vertices = xyz_to_trans([3.0,pcb_dim.y,0]/2,attach_left)-outset_to_trans(0.2)-outset_xxyy_to_trans(0,0,24.5,30.5);
+            hull() {
+                cylinder_bev(0.2,8.9,0,0,sdslot_crn_vertices);
+                cylinder_bev(0.2,8.9+2.3,0,0,sdslot_crn_vertices-outset_xxyy_to_trans(0,0,2.3,0));
+            }
+            cylinder_bev(0.2,16.8,0,0,sdslot_crn_vertices-outset_xxyy_to_trans(0,0,2.3,0));
+        }
+    }
 }
 
 

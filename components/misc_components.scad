@@ -435,7 +435,7 @@ module tactileswitch4x3_placeholder() {
 }
 
 /**
- * 5-direction button module
+ * 5-direction button module with 10x10x9mm 5dir switch
  */
 button_5dir_pcb_dim = [25.2,20,1.6];
 button_5dir_pcb_crn_r = 0;
@@ -463,15 +463,22 @@ module button_5dir_placeholder() {
     for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
 
     translate(button_5dir_center_offset) {
-        material_plastic_black() cylinder_bev(0.2,2.5-0.2,0,0,xyz_to_trans([10,10,0]/2)-outset_to_trans(0.2));
+        material_plastic_black() cylinder_bev(0.2,2.35-0.2,0,0,xyz_to_trans([10,10,0]/2)-outset_to_trans(0.2));
         material_stainless_steel() difference() {
             union() {
-                translate([0,0,2.5-0.2]) cylinder_bev(0.2,0.2,0,0,xyz_to_trans([10,10,0]/2)-outset_to_trans(0.2));
-                translate([0,0,2.5-0.2]) cylinder_bev_stud(5.4/2,0.5,0.5,0);
+                translate([0,0,2.35-0.2]) cylinder_bev(0.2,0.2,0,0,xyz_to_trans([10,10,0]/2)-outset_to_trans(0.2));
+                translate([0,0,2.35-0.2]) cylinder_bev_stud(5.4/2,0.5,0.5,0);
             }
-            translate([0,0,2.5-0.2]) cylinder_bev_co_through(5.4/2-0.5,0.2+0.5,0,0.01,0.1);
+            translate([0,0,2.35-0.2]) cylinder_bev_co_through(5.4/2-0.5,0.2+0.5,0,0.01,0.1);
         }
-        material_plastic_black() cylinder_bev(0.2,9.6,0,0.15,xyz_to_trans([2.5,2.5,0]/2)-outset_to_trans(0.2));
+        material_plastic_black() {
+            cylinder_bev(3.75/2,5,0,0);
+            cylinder_bev(0.4,6.75,0,0,xyz_to_trans([2.54,2.54,0]/2)-outset_to_trans(0.4),$fn=4);
+            cylinder_bev(0.1,7.2,0,0,xyz_to_trans([1.8,1.8,0]/2)-outset_to_trans(0.1),$fn=4);
+            translate([0,0,7.2]) cylinder_bev(0.4,9.2-7.2,0,0.4,xyz_to_trans([2.54,2.54,0]/2)-outset_to_trans(0.4),$fn=4);
+        }
+
+        translate([0,0,9.2]) children();
     }
 
     // pin_loc = list_x_to_vec([-1,1]*tactileswitch4x3_dim.x/2);
@@ -485,6 +492,24 @@ module button_5dir_placeholder() {
     // }
 }
 
+module button_5dir_cap_8mm_placeholder() {
+    translate([0,0,-(3-1)]) difference() {
+        cylinder_bev_rad(8/2,3,0,0.5);
+        cylinder_bev_co_blind_upwards(5.6/2,3-1,0.01,0);
+    }
+
+    translate([0,0,-3]) {
+        reflect_y() translate([-2/2,2.4/2,0]) cube([2,1,3]);
+        reflect_x() {
+            translate([2.45/2,-2.4/2,0]) cube([(4.5-2.45)/2,2.4,3]);
+            hull() {
+                translate([2.45/2,-2.4/2,0]) cube([(4.5-2.45)/2,2.4,1+0.2]);
+                translate([2.15/2,-2.4/2,1]) cube([(4.5-2.15)/2,2.4,0.1]);
+            }
+        }
+    }
+}
+
 
 
 /**
@@ -494,6 +519,10 @@ button_x4_pcb_dim = [55.2,16.2,1.4];
 button_x4_pcb_crn_r = 1;
 button_x4_pin_loc = vec_to_array(button_x4_pcb_dim/2*ident_xyz(-1,1,0)+[15,-1.25,0],6)+pin_array_row(6);
 button_x4_screw_trans = xyz_to_trans([49,10,0]/2);
+
+button_x4_button_hgt = 9.8;
+button_x4_button_r = 10/2;
+button_x4_button_trans = list_x_to_vec([-1,-1/3,1/3,1]*(37.5/2));
 
 button_x4_top_component_trans = [
     xyz_to_trans(button_x4_pcb_dim/2)-outset_xxyy_to_trans(4.8,4.8,5.4,5.4), //smd leads
@@ -514,6 +543,13 @@ module button_x4_placeholder() {
 
     material_pcb_purple() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
     for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    for(it=button_x4_button_trans) {
+        translate(it+[0,0,button_x4_button_hgt-5.4]) material_plastic_red() rotate_extrude() {
+            mirror([1,0,0]) rotate([0,0,90]) round_step(5.4-0.4,5.4,10/2-0.5,24,0.5,$fn=$fn*2);
+            square([10/2,5.4-0.5]);
+        }
+    }
 }
 
 
@@ -713,6 +749,17 @@ ld3080sa_top_component_z = [
     1.6,
     5.0,
 ];
+
+module ld3080sa_placeholder() {
+    pcb_dim = ld3080sa_pcb_dim;
+    pcb_crn_r = ld3080sa_pcb_crn_r;
+    pin_loc = ld3080sa_pin_loc;
+    screw_trans = ld3080sa_screw_trans;
+
+
+    material_pcb_white() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+}
 
 
 /**

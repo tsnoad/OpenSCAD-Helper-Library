@@ -120,6 +120,34 @@ module cjmcu_2617_placeholder() {
 }
 
 /**
+ * PCF8575 I2C IO port expander module
+ */
+
+pcf8575_pcb_dim = [21.4,32.4,1.6];
+pcf8575_pcb_crn_r = 0;
+pcf8575_pin_loc = concat(
+    vec_to_array((pcf8575_pcb_dim/2-[0,1.75,0])*ident_xyz(0,1,0),5)+pin_array_row(5),
+    vec_to_array((pcf8575_pcb_dim/2-[0,1.75,0])*ident_xyz(0,-1,0),2*10)+pin_array_dil(2*10,7*2.54,pin_array_attach_top),
+);
+pcf8575_screw_trans = [];
+pcf8575_top_component_trans = let(pcb_dim=pcf8575_pcb_dim,pcb_crn_trans=xyz_to_trans(pcb_dim/2)) [
+    pcb_crn_trans-outset_xxyy_to_trans(5.8,5.8,3.7,5.6), //misc components;
+];
+pcf8575_top_component_z = [
+    2,
+];
+
+module pcf8575_placeholder() {
+    pcb_dim = pcf8575_pcb_dim;
+    pcb_crn_r = pcf8575_pcb_crn_r;
+    pin_loc = pcf8575_pin_loc;
+    screw_trans = pcf8575_screw_trans;
+
+    material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+}
+
+/**
  * MAX6675 Thermocouple breakout with screw terminals
  */
 max6675_pcb_dim = [16,32.2,1.2];
