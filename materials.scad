@@ -33,18 +33,19 @@ module material_gold() show_material("#f5f0bf") children();
 
 module material_plastic_black() show_material("#333333") children();
 module material_plastic_white() show_material("#ffffff") children();
-module material_plastic_grey() show_material("#ffffff") children();
-module material_plastic_red() show_material("#e2422a") children();
-module material_plastic_blue() show_material("#377db1") children();
+module material_plastic_grey()  show_material("#ffffff") children();
+module material_plastic_red()   show_material("#e2422a") children();
+module material_plastic_blue()  show_material("#377db1") children();
 module material_plastic_green() show_material("#50b337") children();
 
 module material_rubber_black() show_material("#333333") children();
 
-module material_pcb_black() show_material("#333333") children();
-module material_pcb_green() show_material("#357922") children();
-module material_pcb_blue() show_material("#2149D1") children();
+module material_pcb_black()  show_material("#333333") children();
+module material_pcb_white()  show_material("#ffffff") children();
+module material_pcb_green()  show_material("#357922") children();
+module material_pcb_blue()   show_material("#2149D1") children();
 module material_pcb_purple() show_material("#B653B7") children();
-module material_pcb_red() show_material("#AB2A1B") children();
+module material_pcb_red()   show_material("#AB2A1B") children();
 
 module material_lcd() show_material("#6d7f8b") children();
 
@@ -69,6 +70,7 @@ module material_by_name(material_name="stainless_steel") {
     if(material_name == "plastic_green")   material_plastic_green() children();
 
     if(material_name == "pcb_black")   material_pcb_black() children();
+    if(material_name == "pcb_white")   material_pcb_white() children();
     if(material_name == "pcb_green")   material_pcb_green() children();
     if(material_name == "pcb_blue")    material_pcb_blue() children();
     if(material_name == "pcb_purple")  material_pcb_purple() children();
