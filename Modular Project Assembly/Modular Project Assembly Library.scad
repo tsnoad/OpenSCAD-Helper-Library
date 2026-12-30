@@ -334,17 +334,17 @@ tray_shape_l_shaped_cutout_topleft     = ident_xyz( -1,  1, 0);
 tray_shape_l_shaped_cutout_bottomleft  = ident_xyz( -1, -1, 0);
 tray_shape_l_shaped_cutout_bottomright = ident_xyz(  1, -1, 0);
 
-module tray_shape_l_shaped_bev(crn_r=tray_crn_r,crn_inset=0,shape_hgt=6,bev_btm=bev_m,bev_top=bev_m,l_inset_x=20,l_inset_y=20,tray_shape_l_shaped_cutout=tray_shape_l_shaped_cutout_topright) {
-    tray_shape_vert_crn_vertices = tray_crn_vertices-outset_xxyy_to_trans((tray_shape_l_shaped_cutout.x.x<0?1:0),(tray_shape_l_shaped_cutout.x.x>0?1:0),0,0)*l_inset_x;
-    tray_shape_horiz_crn_vertices = tray_crn_vertices-outset_xxyy_to_trans(0,0,(tray_shape_l_shaped_cutout.y.y<0?1:0),(tray_shape_l_shaped_cutout.y.y>0?1:0))*l_inset_y;
+module tray_shape_l_shaped_bev(crn_r=tray_crn_r,crn_inset=0,shape_hgt=6,bev_btm=bev_m,bev_top=bev_m,l_inset_x=20,l_inset_y=20,tray_shape_l_shaped_cutout=tray_shape_l_shaped_cutout_topright,tray_crn_vertices_adjust=vec_to_array([0,0,0],len(tray_crn_vertices))) {
+    tray_shape_vert_crn_vertices = tray_crn_vertices+tray_crn_vertices_adjust-outset_xxyy_to_trans((tray_shape_l_shaped_cutout.x.x<0?1:0),(tray_shape_l_shaped_cutout.x.x>0?1:0),0,0)*l_inset_x;
+    tray_shape_horiz_crn_vertices = tray_crn_vertices+tray_crn_vertices_adjust-outset_xxyy_to_trans(0,0,(tray_shape_l_shaped_cutout.y.y<0?1:0),(tray_shape_l_shaped_cutout.y.y>0?1:0))*l_inset_y;
 
     cylinder_bev(crn_r,shape_hgt,bev_btm,bev_top,tray_shape_vert_crn_vertices-outset_to_trans(crn_inset));
     cylinder_bev(crn_r,shape_hgt,bev_btm,bev_top,tray_shape_horiz_crn_vertices-outset_to_trans(crn_inset));
 
     tray_fillet_r = 5;
 
-    translate((tray_crn_vertices[0]+[1,1,0]*tray_crn_r-[l_inset_x,l_inset_y,0])*tray_shape_l_shaped_cutout) {
-        let(rad=tray_fillet_r+tray_clr,hgt=shape_hgt) translate(-[1,1,0]*rad) rotate_extrude(angle=90) polygon([
+    translate((tray_crn_vertices[0]+tray_crn_vertices_adjust[0]+[1,1,0]*tray_crn_r-[l_inset_x,l_inset_y,0])*tray_shape_l_shaped_cutout) {
+        let(rad=tray_fillet_r+tray_clr,hgt=shape_hgt) rotate([0,0,135+atan2(tray_shape_l_shaped_cutout.y.y,tray_shape_l_shaped_cutout.x.x)]) translate(-[1,1,0]*rad) rotate_extrude(angle=90) polygon([
             [rad+5,0],
             [rad+bev_btm,0],
             [rad,bev_btm],
@@ -514,6 +514,54 @@ module template_part_tray_with_shoulder(part_name=part_tray,tray_z=0,tray_hgt=6,
     features(part_name,operation_difference);
 }
 
+module template_part_top(part_name=part_top,top_z=0,top_hgt=4) difference() {
+    union() {
+        intersection() {
+            features(part_name,operation_union);
+            translate([0,0,top_z]) cylinder_bev(case_crn_r,top_hgt,bev_m,bev_m,case_crn_vertices);
+        }
+        features(part_name,operation_union_nonintersect);
+    }
+    features(part_name,operation_difference);
+}
+
+module template_part_top_with_shoulders(part_name=part_top,top_z=0,top_hgt=4) difference() {
+    union() {
+        translate([0,0,top_z]) mirror([0,0,(!is_undef(part_bottom) && part_name == part_bottom ? 1 : 0)]) difference() {
+            if(base_format == base_format_normal) base_with_shoulders_bev(case_crn_r,0,base_hgt,bev_m,bev_m);
+
+            if(base_format == base_format_radio) intersection() {
+                union() {
+                    base_with_shoulders_bev(case_crn_r,0,top_hgt,bev_m,0);
+
+                    cylinder_bev(2,top_hgt,bev_m,0,case_crn_vertices(case_dim,2)+outset_xxyy_to_trans(0,0,50,0));
+
+                    cylinder_bev(2,top_hgt,bev_m,0,case_crn_vertices(case_dim,2)+outset_xxyy_to_trans(case_shoulder_wid,case_shoulder_wid,-(case_dim.y-case_shoulder_len),50));
+                }
+
+                cylinder_bev(2,top_hgt,bev_m,0,case_crn_vertices(case_dim,2)+outset_xxyy_to_trans(50,50,0,0));
+
+                union() {
+                    base_with_shoulders_bev_rad(case_crn_r,0,top_hgt,0,2);
+
+                    translate([0,-case_dim.y/2,0]) rotate([-90,0,0]) {
+                        cylinder_bev(2,case_dim.y,bev_m,bev_m,xyz_to_trans([case_dim.x/2,top_hgt,0])-outset_to_trans(2));
+
+                        translate([0,0,(case_dim.y-case_shoulder_len)]) cylinder_bev(2,case_shoulder_len,0,bev_m,xyz_to_trans([case_dim.x/2+case_shoulder_wid,top_hgt,0])-outset_to_trans(2));
+                    }
+                }
+            }
+        }
+
+        intersection() {
+            features(part_name,operation_union);
+            translate([0,0,top_z]) cylinder_bev(case_crn_r,top_hgt,bev_m,bev_m,case_crn_vertices);
+        }
+        features(part_name,operation_union_nonintersect);
+    }
+    features(part_name,operation_difference);
+}
+
 
 feature_align_to_case_center      = ident_xyz(  0,  0, 0);
 feature_align_to_case_topright    = ident_xyz(  1,  1, 0);
@@ -546,7 +594,7 @@ module feature_align_to_case(feature_dim,feature_align_to_case=feature_align_to_
 module template_aligned_feature_base_boss(part,operation,boss_hgt,feature_align_to_case,position_inset,feature_rotate,feature_dim,feature_crn_r) {
     if(part == part_base) {
         if(operation == operation_union) {
-            feature_align_tmp = [feature_align_to_case.x.x,feature_align_to_case.y.y,0]*rotation_matrix(-feature_rotate);
+            feature_align_tmp = [feature_align_to_case.x.x,feature_align_to_case.y.y,0]*rotation_matrix(feature_rotate);
             feature_align_rotated = ident_xyz(feature_align_tmp.x,feature_align_tmp.y,0);
 
             boss_align_outset = outset_xxyy_to_trans((feature_align_rotated.x.x<0?1:0),(feature_align_rotated.x.x>0?1:0),(feature_align_rotated.y.y<0?1:0),(feature_align_rotated.y.y>0?1:0))*position_inset;
@@ -712,7 +760,7 @@ module template_aligned_feature_base_screws_withlid(
     ) {
         if(part == part_base) {
             if(operation == operation_union) {
-                cylinder_bev(3+clr_close+w6,boss_hgt,bev_m,bev_m,[it,it-[1,1,0]*5*it_align]);
+                base_cylinder_bev(3+clr_close+w6,boss_hgt,bev_m,bev_m,[it,it-[1,1,0]*5*it_align]);
             }
             if(operation == operation_difference) {
                 translate(it) counterbore_bev_co_through(3,1.5,boss_hgt-4,boss_hgt,bev_s,bev_m,clr_close);
@@ -835,11 +883,14 @@ module template_feature_base_esp32s3_devkitc_1_alt(part,operation,boss_hgt=6,fea
         //      translate([0,0,boss_hgt]) usbc_module_flipped_port_intersect(pcb_dim,clr_pcb) {
         //         translate([0,0,-pcb_dim.z]) mirror([0,0,1]) usbc_wall_co(pcb_dim,clr_pcb,w6,0);
         //     }
+
+             translate([0,0,boss_hgt]) usbc_module_flipped_port_intersect(pcb_dim,clr_pcb) {
+                for(x=esp32s3_devkitc_1_alt_usbc_x) translate([x,0,-pcb_dim.z]) mirror([0,0,1]) usbc_wall_co(pcb_dim,clr_pcb,w6,0);
+            }
         }
 
-
         if(part == part_base && operation == operation_placeholder) translate([0,0,boss_hgt-pcb_dim.z]) rotate([0,180,0]) {
-            esp32s3c_1_alt_devkit_placeholder();
+            esp32s3_devkitc_1_alt_placeholder();
         }
     }
 }
@@ -1314,7 +1365,7 @@ module template_feature_base_battery_screws(part,operation) {
                     //internal protrusions for the heatset inserts
                     if(operation == operation_union) {
                         cylinder_bev(heatset_r2+w6,heatset_h+w6,bev_m,bev_m,[[0,0,0],[1,-tan(45),0],[1,tan(45),0]]*20*ident_xyz(1,1,1));
-                        translate([0,0,heatset_h+w6]) cylinder_bev(2+clr_close+w6,5,bev_m,bev_m,[[0,0,0],[1,-tan(45),0],[1,tan(45),0]]*20*ident_xyz(1,1,1));
+                        translate([0,0,heatset_h+w6]) cylinder_bev_stud(2+clr_close+w6,5,bev_m,bev_m,[[0,0,0],[1,-tan(45),0],[1,tan(45),0]]*20*ident_xyz(1,1,1));
                     }
             
                     //cutout for the heatset inserts
