@@ -19,6 +19,16 @@ ir_module_top_component_z = [
     5.2,
 ];
 
+module ir_module_placeholder() {
+    pcb_dim = ir_module_pcb_dim;
+    pcb_crn_r = ir_module_pcb_crn_r;
+    pin_loc = ir_module_pin_loc;
+    screw_trans = ir_module_screw_trans;
+
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+}
+
 /**
  * AHT10 temperature/humidity sensor module
  */

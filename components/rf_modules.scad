@@ -16,9 +16,31 @@ cc1101_top_component_z = [
     1,
 ];
 
+cc1101_btm_component_trans = [
+    xyz_to_trans(cc1101_pcb_dim/2)-outset_xxyy_to_trans(3.5,3.5,cc1101_pcb_dim.y-5,-1.6-2),
+];
+cc1101_btm_component_z = [
+    cc1101_pcb_dim.z+1.2,
+];
+
+cc1101_sma_z_offset = 3.9-6.5/2;
+
 module cc1101_placeholder() {
-    material_pcb_black() component_placeholder(cc1101_pcb_dim,cc1101_pcb_crn_r,cc1101_screw_trans,[],[],[],false);
-    for(it=cc1101_pin_loc) translate(it+[0,0,-cc1101_pcb_dim.z]) pin_header_placeholder_downwards();
+    pcb_dim = cc1101_pcb_dim;
+    pcb_crn_r = cc1101_pcb_crn_r;
+    pin_loc = cc1101_pin_loc;
+    screw_trans = cc1101_screw_trans;
+
+    material_pcb_blue() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    translate((pcb_dim/2-[6.6,18,0])*ident_xyz(-1,1,0)) qfn_package_placeholder(20,4);
+
+    translate([0,pcb_dim.y/2,cc1101_sma_z_offset]) rotate([-90,0,0]) {
+        material_brass() translate(-[6.5,6.5,0]/2) cube([6.5,6.5,1.5]);
+
+        translate([0,0,1.5]) sma_connector_barrel_placeholder(-1.5+9.5,-1.5+2.7) children();
+    }
 }
 
 
@@ -28,7 +50,7 @@ nrf24l01_screw_trans = [];
 nrf24l01_pin_loc = vec_to_array([0,-nrf24l01_pcb_dim.y/2,0]+[0,2+2.54/2,0],2*4)+pin_array(4,2);
 
 nrf24l01_top_component_trans = [
-    xyz_to_trans(nrf24l01_pcb_dim/2)-outset_xxyy_to_trans(3.5,3.5,33.5-8,0),
+    xyz_to_trans(nrf24l01_pcb_dim/2)-outset_xxyy_to_trans(3.5,3.5,33.5-2,0),
     xyz_to_trans(nrf24l01_pcb_dim/2)-outset_xxyy_to_trans(0.4,1.7,6.2,14.3),
     xyz_to_trans(nrf24l01_pcb_dim/2)-outset_xxyy_to_trans(4.4,7.7,15,0),
 ];
@@ -38,9 +60,39 @@ nrf24l01_top_component_z = [
     1,
 ];
 
+nrf24l01_sma_z_offset = 4+5.3/2;
+
+
 module nrf24l01_placeholder() {
-    material_pcb_black() component_placeholder(nrf24l01_pcb_dim,nrf24l01_pcb_crn_r,nrf24l01_screw_trans,[],[],[],false);
-    for(it=nrf24l01_pin_loc) translate(it+[0,0,-nrf24l01_pcb_dim.z]) pin_header_placeholder_downwards();
+    pcb_dim = nrf24l01_pcb_dim;
+    pcb_crn_r = nrf24l01_pcb_crn_r;
+    pin_loc = nrf24l01_pin_loc;
+    screw_trans = nrf24l01_screw_trans;
+
+    material_pcb_black() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+
+    translate([0,pcb_dim.y/2-6/2-1.2,0]) {
+        material_brass() intersection() {
+            translate(-[6,6,0]/2) cube([6,6,9.5]);
+            rotate_extrude() polygon([
+                [0,9.5],
+                [6/2,9.5],
+                [6/2+5,9.5-5*tan(22.5)],
+                [6/2+5,9.5-6+5*tan(22.5)],
+                [6/2,9.5-6],
+                [6/2,9.5-7],
+                [6/2+5,9.5-7-5*tan(22.5)],
+                [6/2+5,0],
+                [0,0],
+            ]);
+        }
+
+
+        translate([0,6/2,nrf24l01_sma_z_offset]) rotate([-90,0,0]) {
+            sma_connector_barrel_placeholder(8.5,3.3) children();
+        }
+    }
 }
 
 lr30_pcb_dim = [15.7,31.6,1.6];
@@ -85,6 +137,16 @@ pn532_top_component_z = [
     1.2,
     2.6,
 ];
+
+module pn532_placeholder() {
+    pcb_dim = pn532_pcb_dim;
+    pcb_crn_r = pn532_pcb_crn_r;
+    pin_loc = pn532_pin_loc;
+    screw_trans = pn532_screw_trans;
+
+    material_pcb_red() pcb_placeholder(pcb_dim,pcb_crn_r,screw_trans,pin_loc);
+    for(it=pin_loc) pcb_hole_placeholder(pcb_dim,it);
+}
 
 
 gy_gps6m_v2_pcb_dim = [35.8,26.5,1.2];

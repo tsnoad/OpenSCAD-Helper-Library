@@ -51,6 +51,87 @@ module sma_connector_placeholder(stem_hgt=1.6) {
     }
 }
 
+module sma_connector_barrel_placeholder(barrel_len=11,thread_start_z=0,d_shaped=false) {
+    material_brass() difference() {
+        intersection() {
+            union() {
+                cylinder_bev(5.37/2,barrel_len,0,bev_s/2);
+                if(thread_start_z == 0) cylinder_bev_stud(25.4/4/2,barrel_len-0.38,bev_s,25.4/4/2-5.37/2);
+                if(thread_start_z > 0) translate([0,0,thread_start_z]) cylinder_bev(25.4/4/2,-thread_start_z+barrel_len-0.38,25.4/4/2-5.37/2,25.4/4/2-5.37/2);
+            }
+            if(d_shaped) {
+                if(thread_start_z == 0) cylinder_bev_stud(1,barrel_len,bev_s,0,xyz_to_trans([1,1,0]*25.4/4/2)-outset_to_trans(1)-outset_xxyy_to_trans(0,0.5,0,0));
+                if(thread_start_z > 0) cylinder_bev(1,barrel_len,0,0,xyz_to_trans([1,1,0]*25.4/4/2)-outset_to_trans(1)-outset_xxyy_to_trans(0,0.5,0,0));
+            }
+        }
+        cylinder_bev_co_through(4.59/2,barrel_len,0,bev_s/2);
+    }
+
+    //antenna as child element
+    if($children > 0) translate([0,0,barrel_len]) children();
+}
+
+sma_connector_bulkhead_cable_rg113 = 1;
+sma_connector_bulkhead_cable_rg178 = 2;
+
+module sma_connector_bulkhead_placeholder(barrel_len=11,nut_position=w6,sma_connector_bulkhead_cable=sma_connector_bulkhead_cable_rg113) {
+    flange_thk = 2;
+
+    //flange hex
+    material_brass() translate([0,0,-flange_thk]) {
+        nut_hgt = flange_thk;
+        nut_crn_r = 0.2;
+        nut_flat_r = 8/2;
+        nut_point_r = nut_flat_r/cos(30);
+
+        intersection() {
+            cylinder_bev(nut_crn_r,nut_hgt,0,0,points_reg_polygon_flat(6)*(nut_flat_r-nut_crn_r));
+            rotate_extrude() polygon([
+                [0,0],
+                [nut_flat_r-0.2,0],
+                [nut_point_r,(nut_point_r-(nut_flat_r-0.2))*tan(30)],
+                [nut_point_r,nut_hgt-(nut_point_r-(nut_flat_r-0.2))*tan(30)],
+                [nut_flat_r-0.2,nut_hgt],
+                [0,nut_hgt],
+            ]);
+        }
+    }
+
+    //barrel
+    sma_connector_barrel_placeholder(barrel_len,0,true) children();
+
+    material_brass() translate([0,0,nut_position]) {
+        //star washer
+        cylinder_bev(9.5/2,0.8);
+        //spring washer
+        cylinder_bev(8.7/2,1.8);
+
+        //nut
+        translate([0,0,1.8]) nut_generic_placeholder(1/4*25.4,1/32*25.4,8,2,"brass");
+    }
+
+    //cable
+    translate([0,0,-flange_thk]) mirror([0,0,1]) {
+        cable_r = (sma_connector_bulkhead_cable == sma_connector_bulkhead_cable_rg113 ? 1.13/2 : 0) + (sma_connector_bulkhead_cable == sma_connector_bulkhead_cable_rg178 ? 1.8/2 : 0);
+
+        //heatshrink boot
+        material_plastic_black() rotate_extrude() {
+            square([4.3/2,4.4]);
+            translate([0,4.4+1.5]) mirror([0,1,0]) round_step(cable_r+0.3,4.3/2,1.5,0.5,0.5);
+            square([cable_r+0.3,16]);
+        }
+
+        if(sma_connector_bulkhead_cable == sma_connector_bulkhead_cable_rg113) material_plastic_black() cylinder_bev(cable_r,16+1);
+        if(sma_connector_bulkhead_cable == sma_connector_bulkhead_cable_rg178) material_plastic_white() cylinder_bev(cable_r,16+1);
+    }
+
+    //insulator
+    material_plastic_white() difference() {
+        cylinder_bev(4.59/2,barrel_len-1.88);
+        cylinder_bev_co_through(1.28/2,barrel_len-1.88,0,bev_s);
+    }
+}
+
 n_connector_screw_trans = xyz_to_trans([1,1,0]*18/2);
 
 module n_connector_placeholder() {
