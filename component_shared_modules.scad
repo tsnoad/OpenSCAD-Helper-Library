@@ -55,11 +55,19 @@ module component_pcb_co(pcb_dim,crn_rad=0) {
 }
 
 module component_top_component_co(top_component_trans,top_component_z,breakthrough_hgt) {
-    if(len(top_component_trans)>0) for(cutout_i=[0:len(top_component_trans)-1]) component_co_upwards(top_component_z[cutout_i]+clr_component_z,breakthrough_hgt,top_component_trans[cutout_i]);
+    if(len(top_component_trans)>0) for(cutout_i=[0:len(top_component_trans)-1]) {
+        if(top_component_z[cutout_i]+clr_component_z > 0) {
+            component_co_upwards(top_component_z[cutout_i]+clr_component_z,breakthrough_hgt,top_component_trans[cutout_i]);
+        }
+    }
 }
 
 module component_btm_component_co(btm_component_trans,btm_component_z,breakthrough_hgt) {
-    if(len(btm_component_trans)>0) for(cutout_i=[0:len(btm_component_trans)-1]) component_co_downwards(btm_component_z[cutout_i]+clr_component_z,breakthrough_hgt,btm_component_trans[cutout_i]);
+    if(len(btm_component_trans)>0) for(cutout_i=[0:len(btm_component_trans)-1]) {
+        if(btm_component_z[cutout_i]+clr_component_z > 0) {
+            component_co_downwards(btm_component_z[cutout_i]+clr_component_z,breakthrough_hgt,btm_component_trans[cutout_i]);
+        }
+    }
 }
 
 module component_co_upwards(co_hgt,breakthrough_hgt,trans_arr) {
